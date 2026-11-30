@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teshe Social Connect</title>
+
+<!-- FontAwesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --primary: #5b5ce2;
+    --primary-dark: #4546c5;
+    --background: #f5f6fb;
+    --surface: #ffffff;
+    --text: #20243a;
+    --muted: #747991;
+    --border: #e5e7f0;
+    --success: #159b69;
+    --danger: #dc4545;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; border: none; transition: all 0.2s ease; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+
+/* ---------------- LOGIN PAGE SLIDESHOW ---------------- */
+
+.auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    position: relative;
+    overflow: hidden;
+    background: #20213f;
+}
+
+.bg-slideshow {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 1;
+}
+
+.bg-slide {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    animation: zoomFade 20s infinite;
+}
+
+.bg-slide:nth-child(1) { animation-delay: 0s; }
+.bg-slide:nth-child(2) { animation-delay: 5s; }
+.bg-slide:nth-child(3) { animation-delay: 10s; }
+.bg-slide:nth-child(4) { animation-delay: 15s; }
+
+@keyframes zoomFade {
+    0% { opacity: 0; transform: scale(1); }
+    10% { opacity: 1; transform: scale(1.05); }
+    25% { opacity: 1; transform: scale(1.1); }
+    35% { opacity: 0; transform: scale(1.15); }
+    100% { opacity: 0; transform: scale(1); }
+}
+
+.auth-screen::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(135deg, rgba(32, 33, 63, 0.85), rgba(91, 92, 226, 0.6));
+    z-index: 2;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 430px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    position: relative;
+    z-index: 3;
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.brand {
+    color: var(--primary);
+    font-size: 28px;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-size: 14px;
+}
+
+/* ---------------- GENERAL FORMS & BUTTONS ---------------- */
+
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+.form-group input, .form-group textarea, .form-group select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 15px;
+    outline: none;
+    background: white;
+    transition: all 0.2s;
+}
+
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(91, 92, 226, 0.15);
+}
+
+.primary-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    margin-top: 10px;
+    box-shadow: 0 4px 15px rgba(91, 92, 226, 0.3);
+}
+
+.primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(91, 92, 226, 0.4);
+}
+
+.google-btn {
+    width: 100%;
+    background: white;
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 12px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+}
+.google-btn:hover { background: #f8f8f8; }
+
+.auth-links {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px;
+    font-size: 13px;
+}
+
+.auth-links button {
+    background: none;
+    color: var(--primary);
+    font-weight: 600;
+}
+.auth-links button:hover { text-decoration: underline; }
+
+.auth-message { font-size: 13px; margin-top: 15px; text-align: center; }
+.error-message { color: var(--danger); }
+.success-message { color: var(--success); }
+
+/* ---------------- APP LAYOUT & SIDEBAR ---------------- */
+
+.app-layout { display: flex; height: 100vh; overflow: hidden; }
+
+.sidebar {
+    width: 250px;
+    background: #20213f;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.05);
+    z-index: 10;
+}
+
+.sidebar-brand {
+    font-size: 20px;
+    font-weight: 800;
+    padding: 25px;
+    color: #bfc0ff;
+    border-bottom: 1px solid #2d2f54;
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+
+.sidebar-menu { flex: 1; overflow-y: auto; padding: 15px; }
+
+.sidebar-menu::-webkit-scrollbar { width: 6px; }
+.sidebar-menu::-webkit-scrollbar-track { background: transparent; }
+.sidebar-menu::-webkit-scrollbar-thumb { background: #42436d; border-radius: 10px; }
+
+.sidebar-label {
+    color: #9699ba;
+    font-size: 11px;
+    text-transform: uppercase;
+    margin: 22px 12px 9px;
+    letter-spacing: 1px;
+    font-weight: bold;
+}
+
+.toggle-label { cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; padding-right: 10px; }
+.toggle-label:hover { color: white; }
+.sub-label { color: #6b6e8d; font-size: 10px; font-weight: bold; margin: 15px 12px 5px; }
+
+.admin-submenu { display: none; padding-left: 5px; border-left: 2px solid #42436d; margin-left: 12px; }
+.admin-submenu.open { display: block; animation: fadeIn 0.3s ease; }
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 12px 15px;
+    text-align: left;
+    color: #e5e5f5;
+    background: transparent;
+    border-radius: 10px;
+    margin-bottom: 5px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.nav-btn i { margin-right: 12px; font-size: 16px; width: 20px; text-align: center; }
+.nav-btn:hover, .nav-btn.active { background: linear-gradient(90deg, #42436d, #3a3b5c); color: white; transform: translateX(3px); }
+
+.main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: #f8f9fc; }
+
+.topbar {
+    height: 75px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    z-index: 5;
+}
+
+.topbar h2 { font-size: 20px; color: var(--text); }
+.user-info { color: var(--primary); font-size: 14px; font-weight: 700; background: #eeeeff; padding: 8px 15px; border-radius: 20px; }
+
+.content { padding: 30px; flex: 1; overflow-y: auto; }
+
+/* ---------------- PAGES & CARDS ---------------- */
+
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.4s ease-out; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.page-heading { margin-bottom: 25px; }
+.page-heading h2 { font-size: 26px; margin-bottom: 8px; color: #1a1c33; }
+.page-heading p { color: var(--muted); font-size: 15px; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+
+.stat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+}
+.stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+.stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+    background: var(--primary);
+}
+.stat-card p { color: var(--muted); font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.stat-card h3 { font-size: 32px; color: #1a1c33; font-weight: 800; }
+
+.panel, .data-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.panel { margin-bottom: 25px; }
+.panel h3 { margin-bottom: 20px; font-size: 18px; color: #1a1c33; }
+
+.data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.data-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+.data-card h3 { margin-bottom: 12px; font-size: 18px; color: #1a1c33; }
+.data-card p { color: var(--muted); font-size: 14px; margin: 8px 0; line-height: 1.5; overflow-wrap: anywhere; }
+.data-card a { color: var(--primary); font-weight: 600; text-decoration: none; display: inline-block; margin-top: 5px; }
+.data-card a:hover { text-decoration: underline; }
+
+.action-btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 8px 8px 0 0;
+    display: inline-block;
+}
+.action-btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+.action-btn:disabled { background: #ccc !important; cursor: not-allowed; transform: none; }
+
+.secondary-btn { background: #eeeeff; color: var(--primary); }
+.secondary-btn:hover { background: #e0e0ff; }
+.danger-btn { background: #fff0f0; color: var(--danger); }
+.danger-btn:hover { background: #ffe0e0; }
+.success-btn { background: #e8f8f1; color: var(--success); }
+.success-btn:hover { background: #d4f0e4; }
+
+.empty-state {
+    padding: 40px;
+    text-align: center;
+    color: var(--muted);
+    background: white;
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    font-size: 15px;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #eeeeff;
+    color: var(--primary);
+    text-transform: capitalize;
+}
+.status.approved, .status.active { background: #e7f8ef; color: var(--success); }
+.status.rejected, .status.suspended, .status.banned { background: #fff0f0; color: var(--danger); }
+
+/* ---------------- MOBILE RESPONSIVENESS ---------------- */
+@media (max-width: 760px) {
+    .app-layout { display: block; height: auto; overflow: visible; }
+    .sidebar { width: 100%; height: auto; }
+    .sidebar-brand { padding: 15px; }
+    .sidebar-menu { display: flex; flex-wrap: wrap; gap: 5px; padding: 10px; overflow: visible; }
+    .nav-btn { display: inline-flex; width: auto; margin: 3px; padding: 8px 12px; font-size: 13px; }
+    .nav-btn i { margin-right: 8px; }
+    .sidebar-label, .admin-submenu { display: none !important; }
+    .admin-only { display: block; }
+    .main-area { height: auto; overflow: visible; }
+    .content { padding: 20px; overflow: visible; }
+    .auth-card { padding: 30px; }
+}
+</style>
+</head>
+<body>
+
+<!-- AUTHENTICATION -->
+<section id="authScreen" class="auth-screen">
+    <div class="bg-slideshow">
+        <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=2000&auto=format&fit=crop');"></div>
+        <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?q=80&w=2000&auto=format&fit=crop');"></div>
+        <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2000&auto=format&fit=crop');"></div>
+        <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2000&auto=format&fit=crop');"></div>
+    </div>
+
+    <div class="auth-card">
+        <div class="brand">Teshe Social Connect</div>
+        <p class="auth-subtitle">Connect creators, campaigns and social platforms.</p>
+        
+        <div id="loginForm">
+            <div class="form-group"><label>Email address</label><input type="email" id="loginEmail" placeholder="Enter your email"></div>
+            <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter your password"></div>
+            <button class="primary-btn" onclick="login()">Login</button>
+            <button class="google-btn" onclick="googleLogin()"><i class="fab fa-google" style="color: #db4437;"></i> Continue with Google</button>
+            <div class="auth-links">
+                <button onclick="showAuthForm('register')">Create account</button>
+                <button onclick="showAuthForm('forgot')">Forgot password?</button>
+            </div>
+        </div>
+
+        <div id="registerForm" class="hidden">
+            <div class="form-group"><label>Full name</label><input type="text" id="registerName" placeholder="Your full name"></div>
+            <div class="form-group"><label>Email address</label><input type="email" id="registerEmail" placeholder="Your email"></div>
+            <div class="form-group"><label>Password</label><input type="password" id="registerPassword" placeholder="At least 8 characters"></div>
+            <div class="form-group">
+                <label>Account type</label>
+                <select id="registerRole"><option value="participant">Participant (Viewer)</option><option value="creator">Creator</option></select>
+            </div>
+            <button class="primary-btn" onclick="register()">Create account</button>
+            <div class="auth-links"><button onclick="showAuthForm('login')">Back to login</button></div>
+        </div>
+
+        <div id="forgotForm" class="hidden">
+            <div class="form-group"><label>Email address</label><input type="email" id="forgotEmail" placeholder="Enter your account email"></div>
+            <button class="primary-btn" onclick="forgotPassword()">Send reset link</button>
+            <div class="auth-links"><button onclick="showAuthForm('login')">Back to login</button></div>
+        </div>
+
+        <div id="authMessage" class="auth-message"></div>
+    </div>
+</section>
+
+<!-- MAIN APPLICATION -->
+<section id="appScreen" class="app-layout hidden">
+    
+    <aside class="sidebar">
+        <div class="sidebar-brand">Teshe Social</div>
+        
+        <div class="sidebar-menu">
+            <div class="sidebar-label">Main menu</div>
+            <button class="nav-btn active" onclick="showPage('dashboard', this)"><i class="fas fa-chart-line"></i> Dashboard</button>
+            <button class="nav-btn" onclick="showPage('campaigns', this)"><i class="fas fa-bullhorn"></i> Campaigns</button>
+            <button class="nav-btn creator-only" onclick="showPage('myCampaigns', this)"><i class="fas fa-briefcase"></i> My Campaigns</button>
+            <button class="nav-btn" onclick="showPage('socialLinks', this)"><i class="fas fa-link"></i> Social Links</button>
+            <button class="nav-btn" onclick="showPage('myWallet', this)"><i class="fas fa-wallet"></i> My Wallet</button>
+            <button class="nav-btn" onclick="showPage('myRequests', this)"><i class="fas fa-paper-plane"></i> My Requests</button>
+            <button class="nav-btn" onclick="showPage('submissions', this)"><i class="fas fa-check-circle"></i> Submit Proof</button>
+            <button class="nav-btn" onclick="showPage('notifications', this)"><i class="fas fa-bell"></i> Notifications</button>
+
+            <div class="sidebar-label admin-only toggle-label" onclick="toggleAdminMenu()">
+                <span><i class="fas fa-user-shield"></i> Administration</span> <span id="adminArrow">▼</span>
+            </div>
+            
+            <div id="adminSubmenu" class="admin-submenu admin-only">
+                <div class="sub-label">Approvals</div>
+                <button class="nav-btn" onclick="showPage('adminPayments', this)"><i class="fas fa-money-check-alt"></i> Approve Payments</button>
+                <button class="nav-btn" onclick="showPage('creatorApplications', this)"><i class="fas fa-user-plus"></i> Creator Apps</button>
+                <button class="nav-btn" onclick="showPage('campaignRequests', this)"><i class="fas fa-users"></i> Campaign Requests</button>
+                <button class="nav-btn" onclick="showPage('reviewSubmissions', this)"><i class="fas fa-tasks"></i> Review Proofs</button>
+
+                <div class="sub-label">Management</div>
+                <button class="nav-btn" onclick="showPage('manageCampaigns', this)"><i class="fas fa-cogs"></i> Manage Campaigns</button>
+                <button class="nav-btn" onclick="showPage('manageLinks', this)"><i class="fas fa-link"></i> Manage Links</button>
+                <button class="nav-btn" onclick="showPage('users', this)"><i class="fas fa-user-friends"></i> Users</button>
+                <button class="nav-btn" onclick="showPage('settings', this)"><i class="fas fa-sliders-h"></i> Platform Settings</button>
+            </div>
+
+            <div class="sidebar-label">Account</div>
+            <button class="nav-btn" onclick="showPage('analytics', this)"><i class="fas fa-chart-pie"></i> Analytics</button>
+            <button class="nav-btn" onclick="logout()" style="color: #ff8e8e; margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <h2 id="pageTitle">Dashboard</h2>
+            <div class="user-info" id="userInfo">Loading account...</div>
+        </header>
+
+        <div class="content">
+            <!-- DASHBOARD -->
+            <div id="dashboardPage" class="page active">
+                <div class="page-heading"><h2>Dashboard</h2><p>Welcome to Teshe Social Connect.</p></div>
+                <div class="stats-grid">
+                    <div class="stat-card"><p><i class="fas fa-bullhorn" style="color: #5b5ce2; margin-right:5px;"></i> Campaigns</p><h3 id="dashboardCampaigns">0</h3></div>
+                    <div class="stat-card"><p><i class="fas fa-link" style="color: #159b69; margin-right:5px;"></i> Social Links</p><h3 id="dashboardLinks">0</h3></div>
+                    <div class="stat-card"><p><i class="fas fa-check-circle" style="color: #f39c12; margin-right:5px;"></i> Submissions</p><h3 id="dashboardSubmissions">0</h3></div>
+                    <div class="stat-card admin-only"><p><i class="fas fa-users" style="color: #e74c3c; margin-right:5px;"></i> Total Users</p><h3 id="dashboardUsers">0</h3></div>
+                </div>
+                <div class="panel"><h3>Account information</h3><p id="dashboardAccount" class="muted">Loading...</p></div>
+            </div>
+
+            <!-- MY CAMPAIGNS (CREATOR ONLY) -->
+            <div id="myCampaignsPage" class="page">
+                <div class="page-heading"><h2>My Campaigns</h2><p>Track the campaigns you have created.</p></div>
+                <div id="creatorCampaignList" class="data-grid"></div>
+            </div>
+
+            <!-- MY WALLET -->
+            <div id="myWalletPage" class="page">
+                <div class="page-heading"><h2>My Wallet</h2><p>Manage your funds and requests.</p></div>
+                <div class="stats-grid">
+                    <div class="stat-card" style="border-left-color: #159b69;">
+                        <p>Current Balance</p><h3 id="walletBalance" style="color: #159b69;">0 Birr</h3>
+                    </div>
+                </div>
+                <div class="data-grid">
+                    <div class="panel">
+                        <h3><i class="fas fa-arrow-down" style="color: #159b69; margin-right:8px;"></i> Deposit Funds (Creators)</h3>
+                        <p class="muted" style="margin-bottom: 15px; font-size: 13px; background: #f8f9fc; padding: 10px; border-radius: 8px;">
+                            Send money to:<br><b>CBE:</b> 1000676405058<br><b>BOA:</b> 189018436<br><b>Telebirr:</b> 0928151586<br><b>Name:</b> Teshome Ayenew
+                        </p>
+                        <div class="form-group"><label>Amount (Birr)</label><input type="number" id="depositAmount" placeholder="e.g. 400000"></div>
+                        <div class="form-group"><label>Payment Method</label>
+                            <select id="depositMethod"><option value="CBE">CBE</option><option value="BOA">BOA</option><option value="Telebirr">Telebirr</option></select>
+                        </div>
+                        <div class="form-group"><label>Transaction ID</label><input type="text" id="depositTxId" placeholder="Enter Transaction ID"></div>
+                        <!-- NEW FILE UPLOAD -->
+                        <div class="form-group">
+                            <label>Screenshot of Receipt</label>
+                            <input type="file" id="depositScreenshot" accept="image/*" style="padding: 10px; border: 1px solid var(--border);">
+                        </div>
+                        <button class="action-btn success-btn" onclick="requestDeposit()">Submit Deposit Request</button>
+                    </div>
+                    <div class="panel">
+                        <h3><i class="fas fa-arrow-up" style="color: #e74c3c; margin-right:8px;"></i> Withdraw Funds (Viewers)</h3>
+                        <div class="form-group"><label>Amount (Birr)</label><input type="number" id="withdrawAmount" placeholder="e.g. 2000"></div>
+                        <div class="form-group"><label>Payment Method</label>
+                            <select id="withdrawMethod"><option value="CBE">CBE</option><option value="BOA">BOA</option><option value="Telebirr">Telebirr</option></select>
+                        </div>
+                        <div class="form-group"><label>Your Account Number</label><input type="text" id="withdrawAccount" placeholder="Enter your account number"></div>
+                        <button class="action-btn danger-btn" onclick="requestWithdrawal()">Request Withdrawal</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADMIN PAYMENTS -->
+            <div id="adminPaymentsPage" class="page">
+                <div class="page-heading"><h2>Approve Payments</h2><p>Review deposit and withdrawal requests.</p></div>
+                <div class="panel"><h3>Pending Deposits (Creators)</h3><div id="adminDepositList" class="data-grid"></div></div>
+                <div class="panel"><h3>Pending Withdrawals (Viewers)</h3><div id="adminWithdrawalList" class="data-grid"></div></div>
+            </div>
+
+            <!-- CAMPAIGNS -->
+            <div id="campaignsPage" class="page">
+                <div class="page-heading"><h2>Campaigns</h2><p>Explore active campaigns and earn rewards.</p></div>
+                <div id="campaignList" class="data-grid"></div>
+            </div>
+
+            <!-- SOCIAL LINKS -->
+            <div id="socialLinksPage" class="page">
+                <div class="page-heading"><h2>Social Links</h2><p>Explore available social links.</p></div>
+                <div id="socialLinkList" class="data-grid"></div>
+            </div>
+
+            <!-- MY REQUESTS -->
+            <div id="myRequestsPage" class="page">
+                <div class="page-heading"><h2>My Requests</h2><p>Track your campaign requests.</p></div>
+                <div id="myRequestList" class="data-grid"></div>
+            </div>
+
+            <!-- SUBMISSIONS (OPTION B API) -->
+            <div id="submissionsPage" class="page">
+                <div class="page-heading"><h2>Verify Action</h2><p>Click below to verify your subscription via YouTube.</p></div>
+                <div class="panel">
+                    <h3>Verify with YouTube</h3>
+                    <div class="form-group"><label>Campaign</label><select id="submissionCampaign"></select></div>
+                    <p class="muted" style="margin-bottom: 15px;">You will be redirected to Google to securely verify your subscription. You will earn the reward instantly.</p>
+                    <button class="action-btn" style="background: #ff0000; width: 100%; font-size:16px;" onclick="startYoutubeVerify()">
+                        <i class="fab fa-youtube"></i> Verify & Earn
+                    </button>
+                </div>
+                <div id="mySubmissionList" class="data-grid"></div>
+            </div>
+
+            <!-- NOTIFICATIONS -->
+            <div id="notificationsPage" class="page">
+                <div class="page-heading"><h2>Notifications</h2><p>Your account updates.</p></div>
+                <div id="notificationList" class="data-grid"></div>
+            </div>
+
+            <!-- MANAGE CAMPAIGNS -->
+            <div id="manageCampaignsPage" class="page">
+                <div class="page-heading"><h2>Manage Campaigns</h2><p>Create and manage campaigns.</p></div>
+                <div class="panel">
+                    <h3>Create campaign</h3>
+                    <div class="form-group"><label>Campaign title</label><input id="campaignTitle" type="text" placeholder="Campaign title"></div>
+                    <div class="form-group"><label>Description</label><textarea id="campaignDescription" rows="3" placeholder="Campaign description"></textarea></div>
+                    <div class="form-group"><label>Platform</label>
+                        <select id="campaignPlatform"><option value="TikTok">TikTok</option><option value="YouTube">YouTube</option><option value="Facebook">Facebook</option><option value="Instagram">Instagram</option><option value="Other">Other</option></select>
+                    </div>
+                    <div class="form-group"><label>Reward (Birr per action)</label><input id="campaignReward" type="number" min="0" placeholder="e.g. 2"></div>
+                    <div class="form-group"><label>Target (Total actions needed)</label><input id="campaignTarget" type="number" min="0" placeholder="e.g. 100000"></div>
+                    <!-- NEW YOUTUBE CHANNEL ID -->
+                    <div class="form-group"><label>Target YouTube Channel ID (Required for Auto-Verify)</label><input id="campaignTargetId" type="text" placeholder="UC_x5XG1OV2P6uZZ5FSM9Ttw"></div>
+                    <button class="action-btn" onclick="createCampaign()">Create campaign</button>
+                </div>
+                <div id="adminCampaignList" class="data-grid"></div>
+            </div>
+
+            <!-- MANAGE SOCIAL LINKS -->
+            <div id="manageLinksPage" class="page">
+                <div class="page-heading"><h2>Manage Social Links</h2><p>Create and manage campaign-related social links.</p></div>
+                <div class="panel">
+                    <h3>Create social link</h3>
+                    <div class="form-group"><label>Link title</label><input id="linkTitle" type="text" placeholder="Link title"></div>
+                    <div class="form-group"><label>Social media URL</label><input id="linkUrl" type="url" placeholder="https://example.com"></div>
+                    <div class="form-group"><label>Platform</label>
+                        <select id="linkPlatform"><option value="TikTok">TikTok</option><option value="YouTube">YouTube</option><option value="Facebook">Facebook</option><option value="Instagram">Instagram</option><option value="Other">Other</option></select>
+                    </div>
+                    <div class="form-group"><label>Target audience</label>
+                        <select id="linkAudience"><option value="both">Creators and viewers</option><option value="creators">Creators</option><option value="viewers">Viewers</option></select>
+                    </div>
+                    <div class="form-group"><label>Campaign (optional)</label><select id="linkCampaign"><option value="">No campaign</option></select></div>
+                    <div class="form-group"><label>Description</label><textarea id="linkDescription" rows="3" placeholder="Describe this link"></textarea></div>
+                    <button class="action-btn" onclick="createSocialLink()">Create social link</button>
+                </div>
+                <div id="adminSocialLinkList" class="data-grid"></div>
+            </div>
+
+            <!-- CREATOR APPLICATIONS -->
+            <div id="creatorApplicationsPage" class="page">
+                <div class="page-heading"><h2>Creator Applications</h2><p>Review applications from creators.</p></div>
+                <div id="creatorApplicationList" class="data-grid"></div>
+            </div>
+
+            <!-- CAMPAIGN REQUESTS -->
+            <div id="campaignRequestsPage" class="page">
+                <div class="page-heading"><h2>Campaign Requests</h2><p>Review requests to join campaigns.</p></div>
+                <div id="campaignRequestList" class="data-grid"></div>
+            </div>
+
+            <!-- REVIEW SUBMISSIONS -->
+            <div id="reviewSubmissionsPage" class="page">
+                <div class="page-heading"><h2>Review Submissions</h2><p>Review submitted campaign proof and pay rewards.</p></div>
+                <div id="reviewSubmissionList" class="data-grid"></div>
+            </div>
+
+            <!-- USERS -->
+            <div id="usersPage" class="page">
+                <div class="page-heading"><h2>Users</h2><p>View and manage registered users.</p></div>
+                <div id="userList" class="data-grid"></div>
+            </div>
+
+            <!-- PLATFORM SETTINGS -->
+            <div id="settingsPage" class="page">
+                <div class="page-heading"><h2>Platform Settings</h2><p>Manage global configurations.</p></div>
+                <div class="panel" style="max-width: 600px;">
+                    <div class="form-group">
+                        <label>Platform Name</label>
+                        <input type="text" id="settingPlatformName" placeholder="Teshe Social Connect">
+                    </div>
+                    <div class="form-group">
+                        <label>Minimum Withdrawal (Birr)</label>
+                        <input type="number" id="settingMinWithdrawal" placeholder="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Platform Fee (%)</label>
+                        <input type="number" id="settingFeePercent" placeholder="10">
+                    </div>
+                    <button class="action-btn" onclick="saveSettings()">Save Settings</button>
+                </div>
+            </div>
+
+            <!-- ANALYTICS -->
+            <div id="analyticsPage" class="page">
+                <div class="page-heading"><h2>Analytics</h2><p>Overview of platform activity.</p></div>
+                <div class="stats-grid">
+                    <div class="stat-card"><p><i class="fas fa-bullhorn"></i> Total campaigns</p><h3 id="analyticsCampaigns">0</h3></div>
+                    <div class="stat-card"><p><i class="fas fa-link"></i> Total social links</p><h3 id="analyticsLinks">0</h3></div>
+                    <div class="stat-card"><p><i class="fas fa-check-circle"></i> Total submissions</p><h3 id="analyticsSubmissions">0</h3></div>
+                    <div class="stat-card admin-only"><p><i class="fas fa-users"></i> Total users</p><h3 id="analyticsUsers">0</h3></div>
+                </div>
+            </div>
+        </div>
+    </main>
+</section>
+
+<script>
+/* ======================================================
+   FRONTEND JAVASCRIPT
+====================================================== */
+const API = "/api";
+let supabaseClient = null;
+let currentUser = null;
+let currentProfile = null;
+let currentCampaigns = [];
+let currentSocialLinks = [];
+
+function element(id) { return document.getElementById(id); }
+function showMessage(message, type = "error") {
+    const box = element("authMessage");
+    if (!box) return;
+    box.textContent = message;
+    box.className = "auth-message " + (type === "success" ? "success-message" : "error-message");
+}
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    })[character]);
+}
+
+function toggleAdminMenu() {
+    const submenu = element("adminSubmenu");
+    const arrow = element("adminArrow");
+    if (submenu) {
+        submenu.classList.toggle("open");
+        arrow.textContent = submenu.classList.contains("open") ? "▲" : "▼";
+    }
+}
+
+async function apiRequest(endpoint, options = {}) {
+    const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+    if (supabaseClient) {
+        const { data } = await supabaseClient.auth.getSession();
+        const token = data.session?.access_token;
+        if (token) headers.Authorization = `Bearer ${token}`;
+    }
+    const response = await fetch(API + endpoint, { ...options, headers });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Request failed.");
+    return result;
+}
+
+async function initializeSupabaseAuth() {
+    if (supabaseClient) return supabaseClient;
+    if (!window.supabase) throw new Error("Supabase library did not load.");
+    const response = await fetch(`${API}/public-config`);
+    if (!response.ok) throw new Error("Could not load Supabase configuration.");
+    const config = await response.json();
+    supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+    return supabaseClient;
+}
+
+function showAuthForm(name) {
+    ["loginForm", "registerForm", "forgotForm"].forEach(id => element(id).classList.add("hidden"));
+    if (name === "register") element("registerForm").classList.remove("hidden");
+    else if (name === "forgot") element("forgotForm").classList.remove("hidden");
+    else element("loginForm").classList.remove("hidden");
+    showMessage("");
+}
+
+async function login() {
+    try {
+        showMessage("Signing in...", "success");
+        await initializeSupabaseAuth();
+        const email = element("loginEmail").value.trim();
+        const password = element("loginPassword").value;
+        if (!email || !password) throw new Error("Enter your email and password.");
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await startApp(data.session);
+    } catch (error) { showMessage(error.message); }
+}
+
+async function register() {
+    try {
+        showMessage("Creating your account...", "success");
+        const name = element("registerName").value.trim();
+        const email = element("registerEmail").value.trim();
+        const password = element("registerPassword").value;
+        const role = element("registerRole").value;
+        if (!name || !email || !password) throw new Error("Complete all registration fields.");
+        if (password.length < 8) throw new Error("Password must contain at least 8 characters.");
+        const result = await apiRequest("/auth/register", {
+            method: "POST", body: JSON.stringify({ full_name: name, email, password, role })
+        });
+        if (result.session) {
+            await initializeSupabaseAuth();
+            await supabaseClient.auth.setSession({ access_token: result.session.access_token, refresh_token: result.session.refresh_token });
+            await startApp(result.session);
+        } else {
+            showMessage("Account created. Check your email if confirmation is required.", "success");
+            showAuthForm("login");
+        }
+    } catch (error) { showMessage(error.message); }
+}
+
+async function googleLogin() {
+    try {
+        showMessage("Connecting to Google...", "success");
+        await initializeSupabaseAuth();
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+            provider: "google", options: { redirectTo: window.location.origin }
+        });
+        if (error) throw error;
+    } catch (error) { showMessage("Google sign-in failed: " + error.message); }
+}
+
+async function forgotPassword() {
+    try {
+        await initializeSupabaseAuth();
+        const email = element("forgotEmail").value.trim();
+        if (!email) throw new Error("Enter your email address.");
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+        if (error) throw error;
+        showMessage("Password reset instructions sent.", "success");
+    } catch (error) { showMessage(error.message); }
+}
+
+async function logout() {
+    try { if (supabaseClient) await supabaseClient.auth.signOut(); }
+    finally {
+        currentUser = null; currentProfile = null;
+        element("appScreen").classList.add("hidden");
+        element("authScreen").classList.remove("hidden");
+        showAuthForm("login");
+    }
+}
+
+async function startApp(session = null) {
+    try {
+        await initializeSupabaseAuth();
+        if (!session) {
+            const { data } = await supabaseClient.auth.getSession();
+            session = data.session;
+        }
+        if (!session) {
+            element("appScreen").classList.add("hidden");
+            element("authScreen").classList.remove("hidden");
+            return;
+        }
+        const result = await apiRequest("/auth/me");
+        currentUser = session.user;
+        currentProfile = result.profile;
+        if (!currentProfile) throw new Error("Your user profile could not be loaded.");
+
+        element("authScreen").classList.add("hidden");
+        element("appScreen").classList.remove("hidden");
+        element("userInfo").textContent = currentProfile.full_name || currentUser.email;
+        element("dashboardAccount").textContent = `${currentProfile.full_name || "User"} — ${currentProfile.role.toUpperCase()}`;
+
+        document.querySelectorAll(".admin-only").forEach(item => {
+            item.classList.toggle("hidden", currentProfile.role !== "admin");
+        });
+        document.querySelectorAll(".creator-only").forEach(item => {
+            item.classList.toggle("hidden", currentProfile.role !== "creator");
+        });
+
+        await loadDashboard();
+    } catch (error) {
+        showMessage(error.message);
+        element("appScreen").classList.add("hidden");
+        element("authScreen").classList.remove("hidden");
+    }
+}
+
+function showPage(pageName, button) {
+    document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(nav => nav.classList.remove("active"));
+    const page = element(pageName + "Page");
+    if (page) page.classList.add("active");
+    if (button) button.classList.add("active");
+
+    const titles = {
+        dashboard: "Dashboard", campaigns: "Campaigns", socialLinks: "Social Links",
+        myWallet: "My Wallet", myRequests: "My Requests", submissions: "Submit Proof",
+        notifications: "Notifications", manageCampaigns: "Manage Campaigns",
+        manageLinks: "Manage Social Links", creatorApplications: "Creator Applications",
+        campaignRequests: "Campaign Requests", reviewSubmissions: "Review Submissions",
+        users: "Users", analytics: "Analytics", adminPayments: "Approve Payments",
+        settings: "Platform Settings", myCampaigns: "My Campaigns"
+    };
+    element("pageTitle").textContent = titles[pageName] || "Teshe Social Connect";
+    loadPageData(pageName).catch(error => { console.error(error); alert(error.message); });
+}
+
+async function loadPageData(pageName) {
+    const actions = {
+        dashboard: loadDashboard, campaigns: loadCampaigns, socialLinks: loadSocialLinks,
+        myWallet: loadMyWallet, myRequests: loadMyRequests, submissions: loadMySubmissions,
+        notifications: loadNotifications, manageCampaigns: loadAdminCampaigns,
+        manageLinks: loadAdminSocialLinks, creatorApplications: loadCreatorApplications,
+        campaignRequests: loadCampaignRequests, reviewSubmissions: loadReviewSubmissions,
+        users: loadUsers, analytics: loadAnalytics, adminPayments: loadAdminPayments,
+        settings: loadSettings, myCampaigns: loadMyCampaigns
+    };
+    if (actions[pageName]) await actions[pageName]();
+}
+
+/* ---------- SETTINGS ---------- */
+async function loadSettings() {
+    try {
+        const result = await apiRequest("/settings");
+        const s = result.settings;
+        if (s) {
+            element("settingPlatformName").value = s.platform_name || "";
+            element("settingMinWithdrawal").value = s.min_withdrawal || 0;
+            element("settingFeePercent").value = s.platform_fee_percent || 0;
+        }
+    } catch (error) { alert(error.message); }
+}
+
+async function saveSettings() {
+    try {
+        const platform_name = element("settingPlatformName").value;
+        const min_withdrawal = Number(element("settingMinWithdrawal").value);
+        const platform_fee_percent = Number(element("settingFeePercent").value);
+        
+        await apiRequest("/settings", {
+            method: "PUT",
+            body: JSON.stringify({ platform_name, min_withdrawal, platform_fee_percent })
+        });
+        alert("Settings saved successfully!");
+    } catch (error) { alert(error.message); }
+}
+
+/* ---------- WALLET & PAYMENTS ---------- */
+async function loadMyWallet() {
+    const result = await apiRequest("/wallet");
+    element("walletBalance").textContent = `${result.wallet.balance || 0} Birr`;
+}
+
+async function requestDeposit() {
+    try {
+        const amount = element("depositAmount").value;
+        const payment_method = element("depositMethod").value;
+        const transaction_id = element("depositTxId").value;
+        const fileInput = element("depositScreenshot");
+        
+        if (!amount || !transaction_id) throw new Error("Enter amount and transaction ID.");
+
+        let screenshot_url = "";
+        
+        // Upload image to Supabase Storage if selected
+        if (fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+            const fileExt = file.name.split('.').pop();
+            const fileName = `receipt_${Date.now()}_${currentUser.id}.${fileExt}`;
+
+            const { data, error } = await supabaseClient.storage
+                .from('receipts')
+                .upload(fileName, file);
+
+            if (error) throw new Error("Failed to upload screenshot: " + error.message);
+
+            const { data: urlData } = supabaseClient.storage
+                .from('receipts')
+                .getPublicUrl(fileName);
+                
+            screenshot_url = urlData.publicUrl;
+        }
+
+        await apiRequest("/deposits", {
+            method: "POST", 
+            body: JSON.stringify({ amount, payment_method, transaction_id, screenshot_url })
+        });
+        
+        alert("Deposit request sent! Wait for admin approval.");
+        element("depositAmount").value = ""; 
+        element("depositTxId").value = "";
+        element("depositScreenshot").value = "";
+        
+        loadMyWallet();
+    } catch (error) { alert(error.message); }
+}
+
+async function requestWithdrawal() {
+    try {
+        const amount = element("withdrawAmount").value;
+        const payment_method = element("withdrawMethod").value;
+        const account_number = element("withdrawAccount").value;
+        if (!amount || !account_number) throw new Error("Enter amount and account number.");
+        await apiRequest("/withdrawals", {
+            method: "POST", body: JSON.stringify({ amount, payment_method, account_number })
+        });
+        alert("Withdrawal requested! Funds are locked pending admin approval.");
+        element("withdrawAmount").value = ""; element("withdrawAccount").value = "";
+        loadMyWallet();
+    } catch (error) { alert(error.message); }
+}
+
+async function loadAdminPayments() {
+    const depResult = await apiRequest("/deposits");
+    const deposits = depResult.deposits || [];
+    element("adminDepositList").innerHTML = deposits.length ? deposits.map(d => `
+        <div class="data-card">
+            <h3>${escapeHTML(d.profiles?.full_name || "User")}</h3>
+            <p>Amount: <b style="color:var(--success)">${d.amount} Birr</b></p>
+            <p>Method: ${d.payment_method}</p>
+            <p>Tx ID: ${d.transaction_id}</p>
+            ${d.screenshot_url ? `<p><a href="${escapeHTML(d.screenshot_url)}" target="_blank" class="action-btn secondary-btn" style="text-decoration:none;"><i class="fas fa-image"></i> View Receipt</a></p>` : ''}
+            <p>Status: <span class="status ${d.status}">${d.status}</span></p>
+            ${d.status === 'pending' ? `
+                <button class="action-btn success-btn" onclick="reviewDeposit('${d.id}','approved')"><i class="fas fa-check"></i> Approve</button>
+                <button class="action-btn danger-btn" onclick="reviewDeposit('${d.id}','rejected')"><i class="fas fa-times"></i> Reject</button>
+            ` : ''}
+        </div>
+    `).join("") : `<div class="empty-state">No deposit requests.</div>`;
+
+    const wdResult = await apiRequest("/withdrawals");
+    const withdrawals = wdResult.withdrawals || [];
+    element("adminWithdrawalList").innerHTML = withdrawals.length ? withdrawals.map(w => `
+        <div class="data-card">
+            <h3>${escapeHTML(w.profiles?.full_name || "User")}</h3>
+            <p>Amount: <b style="color:var(--danger)">${w.amount} Birr</b></p>
+            <p>Method: ${w.payment_method}</p>
+            <p>Account: ${w.account_number}</p>
+            <p>Status: <span class="status ${w.status}">${w.status}</span></p>
+            ${w.status === 'pending' ? `
+                <button class="action-btn success-btn" onclick="reviewWithdrawal('${w.id}','approved')"><i class="fas fa-check"></i> Approve</button>
+                <button class="action-btn danger-btn" onclick="reviewWithdrawal('${w.id}','rejected')"><i class="fas fa-times"></i> Reject</button>
+            ` : ''}
+        </div>
+    `).join("") : `<div class="empty-state">No withdrawal requests.</div>`;
+}
+
+async function reviewDeposit(id, status) {
+    if (!confirm(`Are you sure you want to ${status} this deposit?`)) return;
+    try {
+        await apiRequest(`/deposits/${id}`, { method: "PUT", body: JSON.stringify({ status }) });
+        alert(`Deposit ${status}.`);
+        loadAdminPayments();
+    } catch (error) { alert(error.message); }
+}
+
+async function reviewWithdrawal(id, status) {
+    if (!confirm(`Are you sure you want to ${status} this withdrawal?`)) return;
+    try {
+        await apiRequest(`/withdrawals/${id}`, { method: "PUT", body: JSON.stringify({ status }) });
+        alert(`Withdrawal ${status}.`);
+        loadAdminPayments();
+    } catch (error) { alert(error.message); }
+}
+
+/* ---------- DASHBOARD & CAMPAIGNS ---------- */
+async function loadDashboard() {
+    const result = await apiRequest("/analytics");
+    const stats = result.analytics || {};
+    element("dashboardCampaigns").textContent = stats.campaigns || 0;
+    element("dashboardLinks").textContent = stats.socialLinks || 0;
+    element("dashboardSubmissions").textContent = stats.submissions || 0;
+    element("dashboardUsers").textContent = stats.users || 0;
+}
+
+async function loadMyCampaigns() {
+    const result = await apiRequest("/campaigns");
+    currentCampaigns = result.campaigns || [];
+    // Filter for campaigns created by this user
+    const myCampaigns = currentCampaigns.filter(c => c.created_by === currentUser.id);
+
+    element("creatorCampaignList").innerHTML = myCampaigns.length ? myCampaigns.map(campaign => {
+        const progress = campaign.completed_actions || 0;
+        const target = campaign.target || 1;
+        const percent = Math.min(100, (progress / target) * 100);
+        const totalCost = (campaign.reward * campaign.target);
+        const spent = (campaign.reward * progress);
+
+        return `
+        <div class="data-card" style="border-left: 4px solid var(--primary);">
+            <h3>${escapeHTML(campaign.title)}</h3>
+            <p>Status: <span class="status ${escapeHTML(campaign.status)}">${escapeHTML(campaign.status)}</span></p>
+            <p>Reward per action: <b>${escapeHTML(campaign.reward)} Birr</b></p>
+            
+            <div style="background: #eef2f5; border-radius: 10px; height: 12px; margin: 15px 0 8px;">
+                <div style="background: var(--success); width: ${percent}%; height: 100%; border-radius: 10px;"></div>
+            </div>
+            <p style="font-size: 12px; font-weight:bold; text-align:right;">${progress} / ${target} completed</p>
+            
+            <div style="background: #f8f9fc; padding: 10px; border-radius: 8px; margin-top: 15px;">
+                <p>Total Budget: <b>${totalCost} Birr</b></p>
+                <p>Amount Spent: <b style="color:var(--danger)">${spent} Birr</b></p>
+                <p>Remaining: <b style="color:var(--success)">${totalCost - spent} Birr</b></p>
+            </div>
+        </div>
+        `;
+    }).join("") : `<div class="empty-state">You haven't created any campaigns yet.</div>`;
+}
+
+async function loadCampaigns() {
+    const result = await apiRequest("/campaigns");
+    currentCampaigns = result.campaigns || [];
+    
+    element("campaignList").innerHTML = currentCampaigns.length ? currentCampaigns.map(campaign => {
+        const progress = campaign.completed_actions || 0;
+        const target = campaign.target || 1;
+        const percent = Math.min(100, (progress / target) * 100);
+        const isComplete = campaign.status !== 'active' || progress >= target;
+
+        return `
+        <div class="data-card">
+            <h3>${escapeHTML(campaign.title)}</h3>
+            <p>${escapeHTML(campaign.description || "No description")}</p>
+            <p>Platform: <b>${escapeHTML(campaign.platform || "Other")}</b></p>
+            <p>Reward: <b style="color:var(--success); font-size:16px;">${escapeHTML(campaign.reward ?? 0)} Birr</b></p>
+            
+            <div style="background: #eef2f5; border-radius: 10px; height: 12px; margin: 15px 0 8px;">
+                <div style="background: var(--success); width: ${percent}%; height: 100%; border-radius: 10px; transition: width 0.5s;"></div>
+            </div>
+            <p style="font-size: 12px; font-weight:bold; text-align:right; margin-bottom: 15px;">${progress} / ${target}</p>
+            
+            <span class="status ${escapeHTML(campaign.status)}">${escapeHTML(campaign.status)}</span><br>
+            
+            ${!isComplete ? `
+                <button class="action-btn" onclick="joinCampaign('${escapeHTML(campaign.id)}')"><i class="fas fa-plus"></i> Request to join</button>
+            ` : `
+                <button class="action-btn" disabled><i class="fas fa-check-double"></i> Completed</button>
+            `}
+        </div>
+    `}).join("") : `<div class="empty-state">No campaigns available right now.</div>`;
+    updateCampaignSelects();
+}
+
+async function joinCampaign(id) {
+    try {
+        await apiRequest(`/campaigns/${encodeURIComponent(id)}/join`, { method: "POST", body: JSON.stringify({}) });
+        alert("Campaign request submitted. Wait for admin approval.");
+    } catch (error) { alert(error.message); }
+}
+
+function updateCampaignSelects() {
+    const activeCampaigns = currentCampaigns.filter(c => c.status === 'active' && (c.completed_actions || 0) < c.target);
+    
+    // For the YouTube verifier
+    if(element("submissionCampaign")) {
+        const ytCampaigns = activeCampaigns.filter(c => c.platform === 'YouTube');
+        element("submissionCampaign").innerHTML = ytCampaigns.length 
+            ? ytCampaigns.map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.title)} (${escapeHTML(c.reward)} Birr)</option>`).join("")
+            : `<option value="">No active YouTube campaigns</option>`;
+    }
+
+    // Keep the admin selects updated
+    const options = activeCampaigns.map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.title)}</option>`).join("");
+    if(element("linkCampaign")) element("linkCampaign").innerHTML = `<option value="">No campaign</option>${options}`;
+}
+
+function startYoutubeVerify() {
+    const campaign_id = element("submissionCampaign").value;
+    if (!campaign_id) return alert("Please select a campaign.");
+    
+    // Open the backend OAuth route
+    const url = `${API}/auth/youtube?campaign_id=${campaign_id}`;
+    window.location.href = url; // Redirect user to Google
+}
+
+async function loadSocialLinks() {
+    const result = await apiRequest("/social-links");
+    currentSocialLinks = result.links || [];
+    element("socialLinkList").innerHTML = currentSocialLinks.length ? currentSocialLinks.map(link => `
+        <div class="data-card">
+            <h3>${escapeHTML(link.title)}</h3>
+            <p>Platform: <b>${escapeHTML(link.platform)}</b></p>
+            <p>Audience: ${escapeHTML(link.target_audience)}</p>
+            <p>${escapeHTML(link.description || "")}</p>
+            <a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt"></i> Open Link</a>
+        </div>
+    `).join("") : `<div class="empty-state">No social links available.</div>`;
+}
+
+async function createCampaign() {
+    try {
+        const title = element("campaignTitle").value.trim();
+        const description = element("campaignDescription").value.trim();
+        const platform = element("campaignPlatform").value;
+        const reward = Number(element("campaignReward").value || 0);
+        const target = Number(element("campaignTarget").value || 0);
+        const target_social_id = element("campaignTargetId").value.trim();
+
+        if (!title) throw new Error("Enter a campaign title.");
+        
+        await apiRequest("/campaigns", {
+            method: "POST", 
+            body: JSON.stringify({ title, description, platform, reward, target, status: "active", target_social_id })
+        });
+        
+        alert("Campaign created successfully.");
+        element("campaignTitle").value = ""; element("campaignDescription").value = "";
+        element("campaignReward").value = ""; element("campaignTarget").value = "";
+        element("campaignTargetId").value = "";
+        
+        await loadAdminCampaigns();
+    } catch (error) { alert(error.message); }
+}
+
+async function loadAdminCampaigns() {
+    const result = await apiRequest("/campaigns");
+    currentCampaigns = result.campaigns || [];
+    element("adminCampaignList").innerHTML = currentCampaigns.length ? currentCampaigns.map(c => `
+        <div class="data-card">
+            <h3>${escapeHTML(c.title)}</h3>
+            <p>${escapeHTML(c.description || "")}</p>
+            <p>Platform: ${escapeHTML(c.platform)}</p>
+            <p>Reward: ${escapeHTML(c.reward)} Birr</p>
+            <p>Progress: <b>${c.completed_actions || 0} / ${c.target}</b></p>
+            <p>Status: <span class="status ${c.status}">${escapeHTML(c.status)}</span></p>
+            <button class="action-btn danger-btn" onclick="deleteCampaign('${escapeHTML(c.id)}')"><i class="fas fa-trash"></i> Delete</button>
+        </div>
+    `).join("") : `<div class="empty-state">No campaigns created.</div>`;
+    updateCampaignSelects();
+}
+
+async function deleteCampaign(id) {
+    if (!confirm("Delete this campaign? Remaining funds will be refunded to the creator.")) return;
+    try {
+        await apiRequest(`/campaigns/${encodeURIComponent(id)}`, { method: "DELETE" });
+        await loadAdminCampaigns();
+    } catch (error) { alert(error.message); }
+}
+
+async function createSocialLink() {
+    try {
+        const title = element("linkTitle").value.trim();
+        const url = element("linkUrl").value.trim();
+        const platform = element("linkPlatform").value;
+        const target_audience = element("linkAudience").value;
+        const campaign_id = element("linkCampaign").value;
+        const description = element("linkDescription").value.trim();
+        if (!title || !url) throw new Error("Enter a link title and URL.");
+        try { new URL(url); } catch { throw new Error("Enter a valid URL."); }
+        await apiRequest("/social-links", {
+            method: "POST", body: JSON.stringify({ title, url, platform, target_audience, campaign_id: campaign_id || null, description })
+        });
+        alert("Social link created successfully.");
+        element("linkTitle").value = ""; element("linkUrl").value = ""; element("linkDescription").value = "";
+        await loadAdminSocialLinks();
+    } catch (error) { alert(error.message); }
+}
+
+async function loadAdminSocialLinks() {
+    const result = await apiRequest("/social-links");
+    const links = result.links || [];
+    element("adminSocialLinkList").innerHTML = links.length ? links.map(link => `
+        <div class="data-card">
+            <h3>${escapeHTML(link.title)}</h3>
+            <p>${escapeHTML(link.platform)}</p>
+            <a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt"></i> Open Link</a><br>
+            <button class="action-btn danger-btn" onclick="deleteSocialLink('${escapeHTML(link.id)}')"><i class="fas fa-trash"></i> Delete</button>
+        </div>
+    `).join("") : `<div class="empty-state">No social links created.</div>`;
+}
+
+async function deleteSocialLink(id) {
+    if (!confirm("Delete this social link?")) return;
+    try { await apiRequest(`/social-links/${encodeURIComponent(id)}`, { method: "DELETE" }); await loadAdminSocialLinks(); }
+    catch (error) { alert(error.message); }
+}
+
+async function loadCreatorApplications() {
+    const result = await apiRequest("/creator-applications");
+    const apps = result.applications || [];
+    element("creatorApplicationList").innerHTML = apps.length ? apps.map(app => `
+        <div class="data-card">
+            <h3>${escapeHTML(app.full_name || "Creator")}</h3>
+            <p>${escapeHTML(app.description || "")}</p>
+            <p>Status: <span class="status ${app.status}">${escapeHTML(app.status)}</span></p>
+            <button class="action-btn success-btn" onclick="reviewCreatorApplication('${escapeHTML(app.id)}','approved')"><i class="fas fa-check"></i> Approve</button>
+            <button class="action-btn danger-btn" onclick="reviewCreatorApplication('${escapeHTML(app.id)}','rejected')"><i class="fas fa-times"></i> Reject</button>
+        </div>
+    `).join("") : `<div class="empty-state">No creator applications.</div>`;
+}
+
+async function reviewCreatorApplication(id, status) {
+    try { await apiRequest(`/creator-applications/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ status }) }); await loadCreatorApplications(); }
+    catch (error) { alert(error.message); }
+}
+
+async function loadCampaignRequests() {
+    const result = await apiRequest("/campaign-requests");
+    const reqs = result.requests || [];
+    element("campaignRequestList").innerHTML = reqs.length ? reqs.map(r => `
+        <div class="data-card">
+            <h3>${escapeHTML(r.profiles?.full_name || "Unknown User")}</h3>
+            <p>Wants to join: <b>${escapeHTML(r.campaigns_v2?.title || "Unknown Campaign")}</b></p>
+            <p>Status: <span class="status ${r.status}">${escapeHTML(r.status)}</span></p>
+            ${r.status === 'pending' ? `
+                <button class="action-btn success-btn" onclick="reviewCampaignRequest('${escapeHTML(r.id)}','approved')"><i class="fas fa-check"></i> Approve</button>
+                <button class="action-btn danger-btn" onclick="reviewCampaignRequest('${escapeHTML(r.id)}','rejected')"><i class="fas fa-times"></i> Reject</button>
+            ` : ''}
+        </div>
+    `).join("") : `<div class="empty-state">No campaign requests.</div>`;
+}
+
+async function reviewCampaignRequest(id, status) {
+    try { await apiRequest(`/campaign-requests/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ status }) }); await loadCampaignRequests(); }
+    catch (error) { alert(error.message); }
+}
+
+async function loadMySubmissions() {
+    const result = await apiRequest("/my-submissions");
+    const subs = result.submissions || [];
+    element("mySubmissionList").innerHTML = subs.length ? subs.map(s => `
+        <div class="data-card">
+            <h3>Submission</h3>
+            <p>Campaign ID: ${escapeHTML(s.campaign_id)}</p>
+            <p>Status: <span class="status ${s.status}">${escapeHTML(s.status)}</span></p>
+            <p>Proof: <b>${escapeHTML(s.proof_url)}</b></p>
+        </div>
+    `).join("") : `<div class="empty-state">You have no submissions.</div>`;
+}
+
+async function loadReviewSubmissions() {
+    const result = await apiRequest("/submissions");
+    const subs = result.submissions || [];
+    element("reviewSubmissionList").innerHTML = subs.length ? subs.map(s => `
+        <div class="data-card">
+            <h3>${escapeHTML(s.profiles?.full_name || "Unknown User")}</h3>
+            <p>Campaign: <b>${escapeHTML(s.campaigns_v2?.title || "Unknown")}</b></p>
+            <p>Reward: <b style="color:var(--success)">${escapeHTML(s.campaigns_v2?.reward || 0)} Birr</b></p>
+            <p>Status: <span class="status ${s.status}">${escapeHTML(s.status)}</span></p>
+            ${s.proof_url.includes('http') ? `<a href="${escapeHTML(s.proof_url)}" target="_blank" rel="noopener noreferrer" class="action-btn secondary-btn" style="text-decoration:none;"><i class="fas fa-eye"></i> View Proof</a><br>` : `<p class="muted">Auto-verified via API</p>`}
+            ${s.status === 'pending' ? `
+                <button class="action-btn success-btn" onclick="reviewSubmission('${escapeHTML(s.id)}','approved')"><i class="fas fa-check"></i> Approve & Pay</button>
+                <button class="action-btn danger-btn" onclick="reviewSubmission('${escapeHTML(s.id)}','rejected')"><i class="fas fa-times"></i> Reject</button>
+            ` : ''}
+        </div>
+    `).join("") : `<div class="empty-state">No submissions to review.</div>`;
+}
+
+async function reviewSubmission(id, status) {
+    if (!confirm(`Are you sure you want to ${status} this submission?`)) return;
+    try { 
+        await apiRequest(`/submissions/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ status }) }); 
+        alert(`Submission ${status}.`);
+        await loadReviewSubmissions(); 
+    }
+    catch (error) { alert(error.message); }
+}
+
+async function loadMyRequests() {
+    const result = await apiRequest("/my-campaign-requests");
+    const reqs = result.requests || [];
+    element("myRequestList").innerHTML = reqs.length ? reqs.map(r => `
+        <div class="data-card">
+            <h3>Campaign request</h3>
+            <p>Campaign ID: ${escapeHTML(r.campaign_id)}</p>
+            <p>Status: <span class="status ${r.status}">${escapeHTML(r.status)}</span></p>
+        </div>
+    `).join("") : `<div class="empty-state">You have no campaign requests.</div>`;
+}
+
+async function loadNotifications() {
+    const result = await apiRequest("/notifications");
+    const notifs = result.notifications || [];
+    element("notificationList").innerHTML = notifs.length ? notifs.map(n => `
+        <div class="data-card" style="${n.is_read ? 'opacity:0.7' : 'border-left: 4px solid var(--primary)'}">
+            <p style="color:#20243a; font-weight:500;">${escapeHTML(n.message)}</p>
+            <p style="font-size:12px; margin-top:10px;">Status: ${n.is_read ? '<i class="fas fa-check-double"></i> Read' : '<i class="fas fa-envelope"></i> Unread'}</p>
+            ${n.is_read ? "" : `<button class="action-btn" onclick="markNotificationRead('${escapeHTML(n.id)}')">Mark as read</button>`}
+        </div>
+    `).join("") : `<div class="empty-state">No notifications.</div>`;
+}
+
+async function markNotificationRead(id) {
+    try { await apiRequest(`/notifications/${encodeURIComponent(id)}/read`, { method: "PUT", body: JSON.stringify({}) }); await loadNotifications(); }
+    catch (error) { alert(error.message); }
+}
+
+async function loadUsers() {
+    const result = await apiRequest("/users");
+    const users = result.users || [];
+    element("userList").innerHTML = users.length ? users.map(u => `
+        <div class="data-card">
+            <h3>${escapeHTML(u.full_name || "User")}</h3>
+            <p>Role: <b>${escapeHTML(u.role)}</b></p>
+            <p>Status: <span class="status ${u.status || 'active'}">${escapeHTML(u.status || "active")}</span></p>
+            <button class="action-btn success-btn" onclick="changeUserStatus('${escapeHTML(u.id)}','active')"><i class="fas fa-check"></i> Activate</button>
+            <button class="action-btn danger-btn" onclick="changeUserStatus('${escapeHTML(u.id)}','suspended')"><i class="fas fa-ban"></i> Suspend</button>
+        </div>
+    `).join("") : `<div class="empty-state">No users found.</div>`;
+}
+
+async function changeUserStatus(id, status) {
+    try { await apiRequest(`/users/${encodeURIComponent(id)}/status`, { method: "PUT", body: JSON.stringify({ status }) }); await loadUsers(); }
+    catch (error) { alert(error.message); }
+}
+
+async function loadAnalytics() {
+    const result = await apiRequest("/analytics");
+    const stats = result.analytics || {};
+    element("analyticsCampaigns").textContent = stats.campaigns || 0;
+    element("analyticsLinks").textContent = stats.socialLinks || 0;
+    element("analyticsSubmissions").textContent = stats.submissions || 0;
+    element("analyticsUsers").textContent = stats.users || 0;
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+    try {
+        await initializeSupabaseAuth();
+        const { data } = await supabaseClient.auth.getSession();
+        if (data.session) await startApp(data.session);
+    } catch (error) { console.error("Initialization:", error.message); }
+    
+    // Check for URL params from YouTube OAuth redirect
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("success") === "YouTubeVerified") {
+        alert("Success! Your subscription was verified and your wallet has been credited.");
+        window.history.replaceState({}, document.title, window.location.pathname);
+        showPage('myWallet');
+    } else if (urlParams.get("error")) {
+        alert("Error: " + urlParams.get("error"));
+        window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (window.location.hash.includes("access_token")) {
+        await startApp();
+    }
+});
+</script>
+</body>
+</html>
