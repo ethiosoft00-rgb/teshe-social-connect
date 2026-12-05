@@ -1,4 +1,4 @@
-// TESHE SOCIAL CONNECT - BACKEND (server.js)
+﻿// TESHE SOCIAL CONNECT - BACKEND (server.js)
 // package.json needs "type": "module"
 // npm install express cors dotenv @supabase/supabase-js
 // Files: public/index.html and followRoutes.cjs
@@ -11,6 +11,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { createClient } from "@supabase/supabase-js";
 import mountFollowRoutes from "./followRoutes.cjs";
+import ytCampaignRoutes from "./youtube-campaigns.cjs";
 
 const PORT = Number(process.env.PORT || 5000);
 const APP_URL = process.env.APP_URL || `http://localhost:${PORT}`;
@@ -114,6 +115,7 @@ function limit(max, windowMs) {
     };
 }
 app.use("/api", limit(240, 60_000));
+app.use("/api/yt", ytCampaignRoutes);
 const authLimit = limit(15, 15 * 60_000);
 
 async function requireAuth(req, res, next) {
