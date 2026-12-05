@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -227,7 +227,6 @@ td input.rw{width:90px;padding:7px;border:1px solid var(--border);border-radius:
    <div class="field"><label>Password</label><input id="loginPassword" type="password" required></div>
    <button class="btn block">Sign in</button>
   </form>
-  <button type="button" class="btn light block" id="googleLoginBtn" style="margin-top:10px"><i class="fa-brands fa-google"></i> Continue with Google</button>
   <div class="sw"><button class="lb" data-auth="forgot">Forgot password?</button></div>
   <div class="sw">No account? <button class="lb" data-auth="register">Create account</button></div>
  </div>
@@ -240,7 +239,7 @@ td input.rw{width:90px;padding:7px;border:1px solid var(--border);border-radius:
    <div class="field"><label>Email</label><input id="registerEmail" type="email" required></div>
    <div class="field"><label>Password (8+ characters)</label><input id="registerPassword" type="password" minlength="8" required></div>
    <div class="field"><label>I want to join as</label>
-    <select id="registerType"><option value="viewer">Viewer – follow campaigns</option><option value="creator">Creator – needs admin approval</option></select></div>
+    <select id="registerType"><option value="viewer">Viewer â€“ follow campaigns</option><option value="creator">Creator â€“ needs admin approval</option></select></div>
    <div id="registerCreator" class="hidden">
     <div class="notice">You start as a viewer until an admin approves you.</div>
     <div class="field"><label>Platform</label><select id="registerPlatform"><option>TikTok</option><option>YouTube</option><option>Facebook</option><option>Instagram</option></select></div>
@@ -704,7 +703,7 @@ async function loadLinks() {
     const r = await api("/social-links"); S.links = r.links;
     const names = Object.fromEntries(S.camps.map(c => [c.id, c.title]));
     const isAdmin = role() === "admin";
-    $("linkList").innerHTML = S.links.length ? S.links.map(l => `<div class="item"><h4>${esc(l.title)}</h4><p>${esc(l.platform)} · ${esc(l.campaign_id ? (names[l.campaign_id] || "campaign") : "No campaign yet")}</p><button class="btn" data-act="open" data-id="${esc(l.id)}">Open link</button>
+    $("linkList").innerHTML = S.links.length ? S.links.map(l => `<div class="item"><h4>${esc(l.title)}</h4><p>${esc(l.platform)} Â· ${esc(l.campaign_id ? (names[l.campaign_id] || "campaign") : "No campaign yet")}</p><button class="btn" data-act="open" data-id="${esc(l.id)}">Open link</button>
       ${isAdmin ? `<select data-act="linkcamp" data-id="${esc(l.id)}"><option value="">No campaign</option>${S.camps.map(c => `<option value="${esc(c.id)}" ${c.id === l.campaign_id ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select>` : ""}</div>`).join("") : empty("No social links found.");
   } catch (err) { $("linkList").innerHTML = empty(err.message); }
 }
@@ -880,7 +879,6 @@ document.addEventListener("change", async e => {
   }
 });
 
-$("googleLoginBtn").onclick = () => { location.href = "/api/follow/google/login"; };
 /* ---------- start ---------- */
 (async () => {
   const h = new URLSearchParams(location.hash.slice(1));
