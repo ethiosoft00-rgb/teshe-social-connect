@@ -227,6 +227,7 @@ td input.rw{width:90px;padding:7px;border:1px solid var(--border);border-radius:
    <div class="field"><label>Password</label><input id="loginPassword" type="password" required></div>
    <button class="btn block">Sign in</button>
   </form>
+  <button type="button" class="btn light block" id="googleLoginBtn" style="margin-top:10px"><i class="fa-brands fa-google"></i> Continue with Google</button>
   <div class="sw"><button class="lb" data-auth="forgot">Forgot password?</button></div>
   <div class="sw">No account? <button class="lb" data-auth="register">Create account</button></div>
  </div>
@@ -313,10 +314,10 @@ td input.rw{width:90px;padding:7px;border:1px solid var(--border);border-radius:
     <div class="ph"><h1>Wallet</h1><p>Balance, deposits and withdrawals. Requests are reviewed by an admin.</p></div>
     <div class="grid">
      <div class="stat"><small>Available balance</small><strong id="walletBalance">0.00 ETB</strong></div>
-     <div class="stat"><small>Deposit requests</small><strong id="depositCount">0</strong></div>
+     <div class="stat" data-roles="creator,admin"><small>Deposit requests</small><strong id="depositCount">0</strong></div>
      <div class="stat"><small>Withdrawal requests</small><strong id="withdrawCount">0</strong></div>
     </div>
-    <div class="tabs"><button class="tab active" data-tab="wallet-deposit">Deposit</button><button class="tab" data-tab="wallet-withdraw">Withdraw</button><button class="tab" data-tab="wallet-history">Transactions</button></div>
+    <div class="tabs"><button class="tab active" data-tab="wallet-deposit" data-roles="creator,admin">Deposit</button><button class="tab" data-tab="wallet-withdraw">Withdraw</button><button class="tab" data-tab="wallet-history">Transactions</button></div>
     <div id="wallet-deposit" class="tc active">
      <div class="panel"><h3>Pay to one of these accounts</h3><div class="cards">
       <div class="item"><h4>Commercial Bank of Ethiopia</h4><p>Account: <strong>1000676405058</strong><br>Holder: Teshome Ayenew</p><button class="btn light" data-copy="1000676405058">Copy account</button></div>
@@ -339,7 +340,7 @@ td input.rw{width:90px;padding:7px;border:1px solid var(--border);border-radius:
       <button class="btn">Submit withdrawal request</button>
      </form></div></div>
     <div id="wallet-history" class="tc">
-     <div class="panel"><h3>Deposits</h3><div id="depositHistory"></div></div>
+     <div class="panel" data-roles="creator,admin"><h3>Deposits</h3><div id="depositHistory"></div></div>
      <div class="panel"><h3>Withdrawals</h3><div id="withdrawHistory"></div></div>
     </div>
    </section>
@@ -638,6 +639,7 @@ function activityHTML(a) {
 
 /* ---------- wallet ---------- */
 async function loadWallet() {
+  if (role() === "viewer") { document.querySelectorAll("#page-wallet .tab, #page-wallet .tc").forEach(x => x.classList.remove("active")); document.querySelector('[data-tab="wallet-withdraw"]').classList.add("active"); $("wallet-withdraw").classList.add("active"); }
   try { const r = await api("/wallet"); $("walletBalance").textContent = money(r.wallet.balance); } catch {}
   loadWalletHistory();
 }
@@ -878,9 +880,11 @@ document.addEventListener("change", async e => {
   }
 });
 
+$("googleLoginBtn").onclick = () => { location.href = "/api/follow/google/login"; };
 /* ---------- start ---------- */
 (async () => {
   const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("google_token")) { S.token = h.get("google_token"); sessionStorage.setItem("tsc_token", S.token); history.replaceState(null, "", location.pathname); }
   if (h.get("type") === "recovery" && h.get("access_token")) { S.recovery = h.get("access_token"); showAuth("reset"); return; }
   if (!S.token) return;
   try {

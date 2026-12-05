@@ -85,9 +85,9 @@ function decrypt(payload) {
 
 // ---- signed OAuth state (ties the Google callback to the logged-in user) ----
 
-function signState(userId) {
+function signState(userId, mode = "c") {
     const body = Buffer.from(JSON.stringify({
-        u: userId,
+        u: userId, m: mode,
         e: Date.now() + 10 * 60 * 1000,
         n: crypto.randomBytes(8).toString("hex")
     })).toString("base64url");
@@ -179,7 +179,7 @@ async function resolveChannelId(profileUrl) {
 // MOUNT
 // ============================================================
 
-function mountFollowRoutes(app, { supabase }) {
+function mountFollowRoutes(app, { supabase, authClient }) {
     if (!configured()) {
         console.warn(
             "[follow] Google/YouTube is not fully configured " +
@@ -276,8 +276,10 @@ function mountFollowRoutes(app, { supabase }) {
 
             if (!info.sub) return back("failed");
 
+            let userId = state.u, loginToken = null;
+            if (state.m === "l") { const s = await googleLogin(info); userId = s.userId; loginToken = s.token; }
             const { error } = await supabase.from("google_connections").upsert({
-                user_id: state.u,
+                user_id: userId,
                 google_sub: info.sub,
                 refresh_token: encrypt(t.json.refresh_token),
                 connected_at: new Date().toISOString()
@@ -287,11 +289,42 @@ function mountFollowRoutes(app, { supabase }) {
                 // unique(google_sub): this Google account already belongs to another user.
                 return back(error.code === "23505" ? "already_used" : "failed");
             }
+            if (loginToken) return res.redirect(APP_URL + "/#google_token=" + encodeURIComponent(loginToken));
             return back("connected");
         } catch (e) {
             console.error("Google callback error:", e.message);
             return back("failed");
         }
+    });
+
+        async function googleLogin(info) {
+        if (!info.email || info.email_verified !== true) throw new Error("Google email is not verified");
+        let email = String(info.email).toLowerCase();
+        const { data: linked } = await supabase.from("google_connections").select("user_id").eq("google_sub", info.sub).maybeSingle();
+        if (linked) {
+            const { data: u } = await supabase.auth.admin.getUserById(linked.user_id);
+            if (u && u.user && u.user.email) email = u.user.email;
+        }
+        const { data: link, error } = await supabase.auth.admin.generateLink({
+            type: "magiclink", email, options: { data: { full_name: info.name || email } }
+        });
+        if (error) throw error;
+        const { data: v, error: vErr } = await authClient.auth.verifyOtp({ type: "magiclink", token_hash: link.properties.hashed_token });
+        if (vErr || !v.session) throw vErr || new Error("Could not create session");
+        return { userId: v.user.id, token: v.session.access_token };
+    }
+
+    // Login page button: starts Google sign-in (no login needed)
+    app.get("/api/follow/google/login", (req, res) => {
+        const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+        url.searchParams.set("client_id", GOOGLE_CLIENT_ID);
+        url.searchParams.set("redirect_uri", GOOGLE_REDIRECT_URI);
+        url.searchParams.set("response_type", "code");
+        url.searchParams.set("scope", "openid email profile https://www.googleapis.com/auth/youtube.readonly");
+        url.searchParams.set("access_type", "offline");
+        url.searchParams.set("prompt", "consent");
+        url.searchParams.set("state", signState("login", "l"));
+        return res.redirect(url.toString());
     });
 
     app.get("/api/follow/google/status", requireAuth, async (req, res) => {

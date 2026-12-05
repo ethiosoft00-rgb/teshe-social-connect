@@ -299,6 +299,7 @@ app.get("/api/notifications", requireAuth, async (req, res) => {
 
 // ---------- deposits and withdrawals ----------
 app.post("/api/deposits", requireAuth, async (req, res) => {
+    if (!["creator", "admin"].includes(req.role)) return fail(res, "Only creators can make deposits.", 403);
     const amount = round2(req.body.amount);
     const method = clean(req.body.payment_method, 20).toUpperCase();
     const reference = clean(req.body.transaction_id, 120);
@@ -666,7 +667,7 @@ app.patch("/api/admin/deposits/:id", requireAuth, requireAdmin, reviewHandler("r
 app.patch("/api/admin/withdrawals/:id", requireAuth, requireAdmin, reviewHandler("review_withdrawal_atomic", "p_withdrawal"));
 
 // ---------- paid follow campaigns ----------
-mountFollowRoutes(app, { supabase });
+mountFollowRoutes(app, { supabase, authClient });
 
 // ---------- fallbacks ----------
 app.use("/api", (req, res) => fail(res, "API endpoint not found.", 404));
@@ -683,20 +684,20 @@ app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     return fail(res, "An unexpected server error occurred.", 500);
 });
-
 // ---------- start ----------
-const { error: startError } = await supabase.from("profiles").select("id").limit(1);
-if (startError) {
-    console.error("Supabase connection test failed:", startError.message);
-    console.error("Did you run teshe-base.sql in the Supabase SQL editor?");
-    process.exit(1);
+if (!process.env.VERCEL) {
+    const { error: startError } = await supabase.from("profiles").select("id").limit(1);
+    if (startError) {
+        console.error("Supabase connection test failed:", startError.message);
+        process.exit(1);
+    }
+
+    app.listen(PORT, () => {
+        console.log("--------------------------------------");
+        console.log("TESHE SOCIAL CONNECT");
+        console.log(`Server: http://localhost:${PORT}`);
+        console.log("--------------------------------------");
+    });
 }
 
-app.listen(PORT, () => {
-    console.log("--------------------------------------");
-    console.log("TESHE SOCIAL CONNECT");
-    console.log(`Server: http://localhost:${PORT}`);
-    console.log(`Health: http://localhost:${PORT}/api/health`);
-    console.log(`YouTube stats: ${YT_KEY ? "ON" : "OFF (YOUTUBE_API_KEY not found in .env)"}`);
-    console.log("--------------------------------------");
-});
+export default app;
