@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teshe Social Connect</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--primary:#5b5ce2;--pd:#4546c9;--bg:#f4f6fb;--text:#20213a;--muted:#777d92;--border:#e8eaf2;--ok:#159b69;--bad:#d64c5c;--shadow:0 12px 35px rgba(35,40,90,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}a{color:var(--primary)}
+.hidden{display:none!important}
+
+/* ===== LOGIN SCREEN: animated gradient + social slides ===== */
+.auth-screen{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;position:relative;overflow:hidden;background:linear-gradient(130deg,#181b42,#4748a9,#8a62c5,#d6457f);background-size:300% 300%;animation:bgshift 16s ease infinite}
+@keyframes bgshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+#bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bubble{position:absolute;bottom:-60px;color:rgba(255,255,255,.18);animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(-115vh) rotate(360deg);opacity:0}}
+.hero{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;padding:48px 56px;color:#fff}
+.hero-brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;margin-bottom:34px}
+.hero-brand i{width:44px;height:44px;border-radius:14px;background:#fff2;display:grid;place-items:center}
+.slides{position:relative;height:330px}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:16px;opacity:0;transform:translateX(40px) scale(.96);transition:opacity .8s,transform .8s;pointer-events:none}
+.slide.on{opacity:1;transform:none}
+.slide .big{width:120px;height:120px;border-radius:34px;display:grid;place-items:center;font-size:60px;color:#fff;background:var(--c);box-shadow:0 20px 50px #0005;animation:bob 3.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+.slide h2{font-size:36px;line-height:1.15;max-width:480px}
+.slide p{font-size:16px;opacity:.85;max-width:460px;line-height:1.55}
+.dots{display:flex;gap:8px;margin-top:8px}
+.dots span{width:10px;height:10px;border-radius:10px;background:#fff5;transition:.4s;cursor:pointer}
+.dots span.on{width:32px;background:#fff}
+.auth-wrap{position:relative;z-index:1;display:grid;place-items:center;padding:20px}
+.auth-card{position:relative;overflow:hidden;width:min(430px,100%);padding:32px;border-radius:26px;border:4px solid transparent;
+ background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#5b5ce2,#d6457f,#f5a524,#16b58a) border-box;
+ box-shadow:0 0 0 10px rgba(255,255,255,.22),0 30px 80px #0007;animation:pop .7s ease both}
+.auth-card>*{position:relative;z-index:1}
+.auth-card::before{content:"";position:absolute;top:-80px;right:-80px;width:200px;height:200px;border-radius:50%;background:linear-gradient(135deg,#5b5ce236,#d6457f36)}
+.auth-card::after{content:"";position:absolute;bottom:-90px;left:-90px;width:220px;height:220px;border-radius:50%;background:linear-gradient(135deg,#16b58a30,#f5a52430)}
+.social-row{display:flex;justify-content:center;gap:10px;margin:-4px 0 18px}
+.social-row i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px;transition:.25s}
+.social-row i:hover{transform:translateY(-4px) rotate(8deg)}
+.social-row .t{background:#111}.social-row .y{background:#f00}.social-row .f{background:#1877f2}.social-row .i{background:linear-gradient(135deg,#feda75,#d62976,#4f5bd5)}.social-row .g{background:#27a0dc}
+.auth-card .field input,.auth-card .field select,.auth-card .field textarea{border:1.5px solid #b9bedb;background:#f8f9ff}
+.auth-card .field input:hover,.auth-card .field select:hover{border-color:#8f95c9}
+.auth-card .field input:focus,.auth-card .field select:focus{background:#fff;border-color:var(--primary)}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+.brand{text-align:center;margin-bottom:20px}
+.brand-icon{width:58px;height:58px;margin:auto auto 10px;background:linear-gradient(135deg,#5b5ce2,#d6457f);color:#fff;border-radius:18px;display:grid;place-items:center;font-size:24px}
+.brand h1{font-size:24px}.brand p,.subtext{color:var(--muted);font-size:13px;margin-top:6px}
+.auth-card h2{font-size:20px}.subtext{margin-bottom:18px}
+/* ---- centered small login card + slides as backdrop ---- */
+.auth-screen{grid-template-columns:1fr;place-items:center}
+.auth-wrap{width:100%;padding:16px}
+.hero{position:absolute;inset:0;padding:0;display:block;pointer-events:none}
+.hero-brand{position:absolute;top:18px;left:24px;margin:0;font-size:16px}
+.hero-brand i{width:36px;height:36px}
+.slides{position:absolute;inset:0;height:auto}
+.slide{align-items:center;justify-content:flex-start;padding-top:14px;text-align:center;gap:6px;transform:translateY(-20px)}
+.slide.on{transform:none}
+.slide .big{width:56px;height:56px;border-radius:16px;font-size:28px}
+.slide h2{font-size:20px;max-width:90%}
+.slide p{font-size:13px;max-width:520px;margin:0 auto;line-height:1.5}
+.dots{position:absolute;bottom:18px;left:0;right:0;justify-content:center;margin:0;pointer-events:auto}
+
+.auth-card{width:min(340px,100%);padding:22px;border-width:3px;max-height:calc(100vh - 120px);overflow-x:hidden;overflow-y:auto;
+ background:linear-gradient(#fff,#fff) padding-box,linear-gradient(130deg,#181b42,#4748a9,#8a62c5,#d6457f,#8a62c5,#4748a9,#181b42) border-box;
+ background-size:100% 100%,300% 300%;animation:pop .7s ease both,cardshift 16s ease infinite}
+@keyframes cardshift{0%{background-position:0 0,0% 50%}50%{background-position:0 0,100% 50%}100%{background-position:0 0,0% 50%}}
+.auth-card .brand{position:relative;overflow:hidden;margin:-22px -22px 14px;padding:18px 14px 14px;color:#fff;
+ background:linear-gradient(130deg,#181b42,#4748a9,#8a62c5,#d6457f);background-size:300% 300%;animation:bgshift 16s ease infinite}
+.auth-card .brand::before,.auth-card .brand::after{font-family:"Font Awesome 6 Brands";position:absolute;bottom:-30px;font-size:26px;color:rgba(255,255,255,.22);animation:rise 7s linear infinite}
+.auth-card .brand::before{content:"\f167";left:12%}
+.auth-card .brand::after{content:"\e07b";right:12%;animation-delay:-3s}
+.auth-card .brand-icon{width:44px;height:44px;font-size:19px;border-radius:14px;background:rgba(255,255,255,.2);margin-bottom:8px}
+.auth-card .brand h1{font-size:18px}
+.auth-card .brand p{font-size:12px;color:rgba(255,255,255,.85);margin-top:4px}
+.auth-card h2{font-size:17px}
+.auth-card .subtext{font-size:12px;margin-bottom:12px}
+.auth-card .field{margin-bottom:10px}
+.auth-card .field label{font-size:12px;margin-bottom:4px}
+.auth-card .field input,.auth-card .field select{padding:9px 10px;font-size:13px}
+.auth-card .btn{padding:9px 14px;font-size:13px}
+.auth-card .sw{margin-top:10px;font-size:12px}
+.auth-card .notice{font-size:12px;padding:8px 10px}
+.social-row{margin:0 0 12px;gap:8px}
+.social-row i{width:28px;height:28px;font-size:12px}
+@media(max-width:700px){.hero-brand{display:none}}
+/* narrow screens: slide on top, card below it */
+.auth-wrap{padding-top:210px}
+.auth-card{max-height:calc(100vh - 240px);min-height:340px}
+.chips{display:none}
+.chip{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;color:#fff;font-size:14px;font-weight:700;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(4px);transition:.5s}
+.chip i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:15px}
+.chip small{display:block;font-size:11px;font-weight:400;opacity:.8}
+.chip.on{background:#fff;color:#20213a;transform:translateX(-16px) scale(1.06);box-shadow:0 14px 34px #0004}
+.chip.on small{opacity:.65}
+
+/* wide screens: slide on the left, platform list on the right, card in the middle */
+@media(min-width:1100px){
+ .auth-wrap{padding:16px}
+ .auth-card{max-height:calc(100vh - 50px)}
+ .slides{inset:0 auto 0 0;width:calc(50% - 210px)}
+ .slide{justify-content:center;align-items:flex-start;text-align:left;padding:0 0 0 56px;gap:14px}
+ .slide .big{width:120px;height:120px;border-radius:34px;font-size:60px}
+ .slide h2{font-size:34px;max-width:100%}
+ .slide p{font-size:16px;max-width:100%;margin:0;line-height:1.55}
+ .dots{left:56px;right:auto;bottom:40px;justify-content:flex-start}
+ .chips{display:flex;position:absolute;right:0;top:0;bottom:0;width:calc(50% - 210px);flex-direction:column;justify-content:center;align-items:flex-end;gap:12px;padding:0 56px}
+}
+
+.field{margin-bottom:14px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:11px;outline:none;background:#fff;transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px #5b5ce21f}
+.field textarea{min-height:80px;resize:vertical}
+.btn{padding:11px 16px;border-radius:10px;background:linear-gradient(135deg,#5b5ce2,#7a4fd6);color:#fff;font-weight:700;transition:.2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px #5b5ce240}.btn:disabled{opacity:.5}.btn.block{width:100%}
+.btn.light{background:#efefff;color:var(--primary)}.btn.danger{background:#fff0f0;color:var(--bad)}
+.sw{text-align:center;margin-top:15px;font-size:13px;color:var(--muted)}
+.lb{background:none;color:var(--primary);font-weight:700}
+.message{padding:11px;border-radius:10px;margin:10px 0;font-size:13px;display:none}
+.message.show{display:block}.message.error{background:#fff0f0;color:var(--bad)}.message.ok{background:#eafaf3;color:var(--ok)}
+
+/* ===== APP SHELL ===== */
+.topbar{height:64px;background:#fff;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#5b5ce2,#d6457f,#f5a524,#16b58a) 1;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:10}
+.tb{display:flex;align-items:center;gap:10px;font-weight:800}
+.tb span{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#5b5ce2,#d6457f);color:#fff;display:grid;place-items:center}
+.ta{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#e9e9ff,#ffe3f0);color:var(--primary);display:grid;place-items:center;font-weight:800}
+.layout{display:flex;max-width:1500px;margin:auto;min-height:calc(100vh - 64px)}
+.sidebar{width:218px;flex-shrink:0;padding:16px 12px;background:linear-gradient(180deg,#fff,#f6f4ff);border-right:1px solid var(--border);overflow:hidden;transition:width .25s}
+.sidebar.collapsed{width:68px}
+.sl{width:100%;display:flex;align-items:center;gap:12px;padding:11px;border-radius:10px;background:transparent;color:#62677d;text-align:left;margin-bottom:4px;white-space:nowrap;font-size:13px;transition:.2s}
+.sl i{width:20px;text-align:center}.sl:hover{background:#efefff;color:var(--primary);transform:translateX(3px)}
+.sl.active{background:linear-gradient(135deg,#5b5ce2,#7a4fd6);color:#fff;font-weight:700}
+.sidebar.collapsed .sl span{display:none}
+.main{flex:1;min-width:0;padding:24px;background:radial-gradient(circle at 100% 0,#ece9ff 0,transparent 40%),radial-gradient(circle at 0 100%,#ffe9f3 0,transparent 35%)}
+
+/* page banners, one colour per page */
+.page:not(.hidden){animation:pg .45s ease both}
+@keyframes pg{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.ph{position:relative;overflow:hidden;margin-bottom:20px;padding:24px 26px;border-radius:18px;color:#fff;background:linear-gradient(120deg,var(--a,#5b5ce2),var(--b,#8a62c5));box-shadow:0 14px 34px #3a3a8a2e}
+.ph h1{font-size:24px}.ph p{font-size:13px;opacity:.9;margin-top:6px}
+.ph::after{font-family:"Font Awesome 6 Free";font-weight:900;content:var(--ic,"\f015");position:absolute;right:22px;top:50%;transform:translateY(-50%) rotate(-10deg);font-size:84px;opacity:.18;animation:bob 5s ease-in-out infinite}
+#page-dashboard{--a:#5b5ce2;--b:#8a62c5;--ic:"\f015"}
+#page-wallet{--a:#0e9f78;--b:#2bc9a0;--ic:"\f555"}
+#page-campaigns{--a:#e8590c;--b:#f5a524;--ic:"\f0a1"}
+#page-browse{--a:#d6457f;--b:#f06a9b;--ic:"\f14e"}
+#page-creator{--a:#7a4fd6;--b:#b36cf0;--ic:"\f4fb"}
+#page-apply{--a:#1877f2;--b:#3fa7ff;--ic:"\f234"}
+#page-admin{--a:#20213a;--b:#4748a9;--ic:"\f3ed"}
+#page-notifications{--a:#e0a800;--b:#f2c94c;--ic:"\f0f3"}
+
+.panel{background:#fff;border:1px solid var(--border);border-radius:16px;padding:19px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel h3{font-size:16px;margin-bottom:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--border);border-left:5px solid var(--primary);border-radius:15px;padding:18px;transition:.25s}
+.stat:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.grid .stat:nth-child(2){border-left-color:#16b58a}.grid .stat:nth-child(3){border-left-color:#f5a524}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:22px;margin-top:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{padding:9px 13px;border-radius:9px;background:#fff;border:1px solid var(--border);color:#6c7186;font-size:13px;font-weight:700;transition:.2s}
+.tab:hover{border-color:var(--primary);color:var(--primary)}
+.tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.tc{display:none}.tc.active{display:block;animation:pg .35s ease both}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top}
+th{color:var(--muted);font-size:11px;text-transform:uppercase}
+tbody tr:hover{background:#f8f8ff}
+.status{padding:4px 9px;border-radius:20px;font-size:11px;background:#fff5df;color:#a87516}
+.status.approved,.status.active{background:#e7f8f0;color:#16875d}
+.status.rejected,.status.closed{background:#fff0f0;color:#c74c59}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.item{border:1px solid var(--border);border-top:4px solid var(--a,var(--primary));padding:15px;border-radius:13px;background:#fff;margin-bottom:2px;transition:.25s}
+.item:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.item h4{margin-bottom:7px}.item p{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+.item select{width:100%;margin-top:8px;padding:8px;border:1px solid var(--border);border-radius:9px}
+.empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+.notice{padding:11px 13px;background:#f0f1ff;color:#5556b9;border-radius:10px;font-size:13px;margin-bottom:14px}
+.mt{background:#f1f2f8;color:var(--text);padding:9px 11px;border-radius:9px}
+.as{background:#f8f8ff;border:1px solid var(--border);border-radius:13px;padding:16px}
+.as small{color:var(--muted)}.as strong{display:block;font-size:22px;margin-top:7px;color:var(--primary)}
+@media(max-width:800px){.sidebar{width:68px}.sidebar .sl span{display:none}.main{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ta #userName{display:none}.ph::after{font-size:56px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="authScreen" class="auth-screen">
+ <div id="bubbles"></div>
+
+ <div class="hero">
+  <div class="hero-brand"><i class="fa-solid fa-share-nodes"></i>Teshe Social Connect</div>
+  <div class="slides" id="slides">
+   <div class="slide on" style="--c:linear-gradient(135deg,#111,#ff0050)"><div class="big"><i class="fa-brands fa-tiktok"></i></div><h2>Grow with TikTok campaigns</h2><p>Join paid campaigns, follow creators and earn rewards for real actions.</p></div>
+   <div class="slide" style="--c:linear-gradient(135deg,#ff0000,#b30000)"><div class="big"><i class="fa-brands fa-youtube"></i></div><h2>Boost YouTube channels</h2><p>Watch, subscribe and see public view and subscriber numbers.</p></div>
+   <div class="slide" style="--c:linear-gradient(135deg,#1877f2,#0b4fb3)"><div class="big"><i class="fa-brands fa-facebook-f"></i></div><h2>Reach Facebook audiences</h2><p>Connect pages and posts to campaigns managed by admins.</p></div>
+   <div class="slide" style="--c:linear-gradient(135deg,#feda75,#d62976,#4f5bd5)"><div class="big"><i class="fa-brands fa-instagram"></i></div><h2>Shine on Instagram</h2><p>Creators apply, get approved and request campaigns they like.</p></div>
+   <div class="slide" style="--c:linear-gradient(135deg,#27a0dc,#0f6ea3)"><div class="big"><i class="fa-brands fa-telegram"></i></div><h2>Simple wallet in ETB</h2><p>Deposit with CBE or Bank of Abyssinia and withdraw after review.</p></div>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="chips" id="chips">
+   <div class="chip"><i class="fa-brands fa-tiktok" style="color:#ff0050"></i><span>TikTok<small>Short video campaigns</small></span></div>
+   <div class="chip"><i class="fa-brands fa-youtube" style="color:#f00"></i><span>YouTube<small>Views and subscribers</small></span></div>
+   <div class="chip"><i class="fa-brands fa-facebook-f" style="color:#1877f2"></i><span>Facebook<small>Pages and posts</small></span></div>
+   <div class="chip"><i class="fa-brands fa-instagram" style="color:#d62976"></i><span>Instagram<small>Creators and reels</small></span></div>
+   <div class="chip"><i class="fa-brands fa-telegram" style="color:#27a0dc"></i><span>Telegram<small>Wallet and updates</small></span></div>
+  </div>
+ </div>
+
+ <div class="auth-wrap"><div class="auth-card">
+ <div class="brand"><div class="brand-icon"><i class="fa-solid fa-share-nodes"></i></div><h1>Teshe Social Connect</h1><p>Connect campaigns, creators and opportunities</p></div>
+ <div class="social-row"><i class="fa-brands fa-tiktok t"></i><i class="fa-brands fa-youtube y"></i><i class="fa-brands fa-facebook-f f"></i><i class="fa-brands fa-instagram i"></i><i class="fa-brands fa-telegram g"></i></div>
+
+ <div id="loginForm">
+  <h2>Welcome back</h2><p class="subtext">Sign in to continue.</p>
+  <div id="loginMessage" class="message"></div>
+  <form id="loginEl">
+   <div class="field"><label>Email address</label><input id="loginEmail" type="email" required></div>
+   <div class="field"><label>Password</label><input id="loginPassword" type="password" required></div>
+   <button class="btn block">Sign in</button>
+  </form>
+  <div class="sw"><button class="lb" data-auth="forgot">Forgot password?</button></div>
+  <div class="sw">No account? <button class="lb" data-auth="register">Create account</button></div>
+ </div>
+
+ <div id="registerForm" class="hidden">
+  <h2>Create account</h2><p class="subtext">Join as a viewer or apply as a creator.</p>
+  <div id="registerMessage" class="message"></div>
+  <form id="registerEl">
+   <div class="field"><label>Full name</label><input id="registerName" required></div>
+   <div class="field"><label>Email</label><input id="registerEmail" type="email" required></div>
+   <div class="field"><label>Password (8+ characters)</label><input id="registerPassword" type="password" minlength="8" required></div>
+   <div class="field"><label>I want to join as</label>
+    <select id="registerType"><option value="viewer">Viewer – follow campaigns</option><option value="creator">Creator – needs admin approval</option></select></div>
+   <div id="registerCreator" class="hidden">
+    <div class="notice">You start as a viewer until an admin approves you.</div>
+    <div class="field"><label>Platform</label><select id="registerPlatform"><option>TikTok</option><option>YouTube</option><option>Facebook</option><option>Instagram</option></select></div>
+    <div class="field"><label>Profile URL</label><input id="registerUrl" type="url"></div>
+    <div class="field"><label>Audience size</label><input id="registerAudience" type="number" min="0"></div>
+   </div>
+   <button class="btn block">Create account</button>
+  </form>
+  <div class="sw">Already registered? <button class="lb" data-auth="login">Sign in</button></div>
+ </div>
+
+ <div id="forgotForm" class="hidden">
+  <h2>Reset password</h2><p class="subtext">Enter your email to receive a reset link.</p>
+  <div id="forgotMessage" class="message"></div>
+  <form id="forgotEl">
+   <div class="field"><label>Email</label><input id="forgotEmail" type="email" required></div>
+   <button class="btn block">Send reset link</button>
+  </form>
+  <div class="sw"><button class="lb" data-auth="login">Back to login</button></div>
+ </div>
+
+ <div id="resetForm" class="hidden">
+  <h2>Choose a new password</h2><p class="subtext">Use at least 8 characters.</p>
+  <div id="resetMessage" class="message"></div>
+  <form id="resetEl">
+   <div class="field"><label>New password</label><input id="resetPassword" type="password" minlength="8" required></div>
+   <button class="btn block">Save password</button>
+  </form>
+ </div>
+ </div></div>
+</section>
+
+<section id="app" class="hidden">
+ <header class="topbar">
+  <div class="tb"><button class="mt" id="menuBtn"><i class="fa-solid fa-bars"></i></button><span><i class="fa-solid fa-share-nodes"></i></span>Teshe Social Connect</div>
+  <div class="ta">
+   <button class="mt" data-nav="notifications"><i class="fa-regular fa-bell"></i></button>
+   <div id="userAvatar" class="avatar">T</div><span id="userName" style="font-size:13px;font-weight:700"></span>
+   <button class="btn light" id="logoutBtn">Logout</button>
+  </div>
+ </header>
+
+ <div class="layout">
+  <aside id="sidebar" class="sidebar">
+   <button class="sl active" data-nav="dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></button>
+   <button class="sl" data-nav="wallet"><i class="fa-solid fa-wallet"></i><span>Wallet</span></button>
+   <button class="sl" data-nav="campaigns"><i class="fa-solid fa-bullhorn"></i><span>Campaigns</span></button>
+   <button class="sl" data-nav="browse"><i class="fa-solid fa-compass"></i><span>Social Links</span></button>
+   <button class="sl" data-nav="creator" data-roles="creator,admin"><i class="fa-solid fa-user-astronaut"></i><span>Creator Center</span></button>
+   <button class="sl" data-nav="apply" data-roles="viewer"><i class="fa-solid fa-user-plus"></i><span>Become a Creator</span></button>
+   <button class="sl" data-nav="admin" data-roles="admin"><i class="fa-solid fa-shield-halved"></i><span>Admin Center</span></button>
+   <button class="sl" data-nav="notifications"><i class="fa-regular fa-bell"></i><span>Notifications</span></button>
+  </aside>
+
+  <main class="main">
+   <section id="page-dashboard" class="page">
+    <div class="ph"><h1>Dashboard</h1><p id="dashHello">Your account overview.</p></div>
+    <div id="dashApply"></div>
+    <div class="grid">
+     <div class="stat"><small>Wallet balance</small><strong id="dashBalance">0.00 ETB</strong></div>
+     <div class="stat"><small>Available campaigns</small><strong id="dashCampaigns">0</strong></div>
+     <div class="stat"><small>Your role</small><strong id="dashRole">Viewer</strong></div>
+    </div>
+    <div class="panel"><h3>My activity</h3><p class="notice">These are actions recorded inside Teshe Social Connect, not verified views or followers on other platforms.</p><div id="dashAnalytics" class="grid"></div></div>
+    <div class="panel"><h3>Recent notifications</h3><div id="dashNotes" class="empty">No recent notifications.</div></div>
+   </section>
+
+   <section id="page-wallet" class="page hidden">
+    <div class="ph"><h1>Wallet</h1><p>Balance, deposits and withdrawals. Requests are reviewed by an admin.</p></div>
+    <div class="grid">
+     <div class="stat"><small>Available balance</small><strong id="walletBalance">0.00 ETB</strong></div>
+     <div class="stat"><small>Deposit requests</small><strong id="depositCount">0</strong></div>
+     <div class="stat"><small>Withdrawal requests</small><strong id="withdrawCount">0</strong></div>
+    </div>
+    <div class="tabs"><button class="tab active" data-tab="wallet-deposit">Deposit</button><button class="tab" data-tab="wallet-withdraw">Withdraw</button><button class="tab" data-tab="wallet-history">Transactions</button></div>
+    <div id="wallet-deposit" class="tc active">
+     <div class="panel"><h3>Pay to one of these accounts</h3><div class="cards">
+      <div class="item"><h4>Commercial Bank of Ethiopia</h4><p>Account: <strong>1000676405058</strong><br>Holder: Teshome Ayenew</p><button class="btn light" data-copy="1000676405058">Copy account</button></div>
+      <div class="item"><h4>Bank of Abyssinia</h4><p>Account: <strong>189018436</strong><br>Holder: Teshome Ayenew</p><button class="btn light" data-copy="189018436">Copy account</button></div>
+     </div></div>
+     <div class="panel"><h3>Submit deposit request (min 50 ETB)</h3><div id="depositMessage" class="message"></div>
+      <form id="depositEl">
+       <div class="field"><label>Bank you paid with</label><select id="depositBank" required><option value="">Choose bank</option><option value="CBE">Commercial Bank of Ethiopia</option><option value="BOA">Bank of Abyssinia</option></select></div>
+       <div class="field"><label>Amount (ETB)</label><input id="depositAmount" type="number" min="50" step="0.01" required></div>
+       <div class="field"><label>Transaction reference from your receipt</label><input id="depositRef" minlength="4" required></div>
+       <button class="btn">Submit deposit</button>
+      </form></div>
+    </div>
+    <div id="wallet-withdraw" class="tc"><div class="panel"><h3>Request withdrawal (min 100 ETB)</h3><div id="withdrawMessage" class="message"></div>
+     <form id="withdrawEl">
+      <div class="field"><label>Amount (ETB)</label><input id="withdrawAmount" type="number" min="100" step="0.01" required></div>
+      <div class="field"><label>Bank</label><select id="withdrawBank" required><option value="">Choose bank</option><option value="CBE">Commercial Bank of Ethiopia</option><option value="BOA">Bank of Abyssinia</option></select></div>
+      <div class="field"><label>Account holder name</label><input id="withdrawHolder" required></div>
+      <div class="field"><label>Account number</label><input id="withdrawAccount" pattern="[0-9A-Za-z\-]{5,40}" required></div>
+      <button class="btn">Submit withdrawal request</button>
+     </form></div></div>
+    <div id="wallet-history" class="tc">
+     <div class="panel"><h3>Deposits</h3><div id="depositHistory"></div></div>
+     <div class="panel"><h3>Withdrawals</h3><div id="withdrawHistory"></div></div>
+    </div>
+   </section>
+
+   <section id="page-campaigns" class="page hidden">
+    <div class="ph"><h1>Campaigns</h1><p>Only admins create campaigns. Creators can request to join.</p></div>
+    <div class="tabs">
+     <button class="tab active" data-tab="campaigns-browse">Browse</button>
+     <button class="tab" data-tab="campaigns-requests" data-roles="creator,admin">My requests</button>
+     <button class="tab" data-tab="campaigns-create" data-roles="admin">Create campaign</button>
+    </div>
+    <div id="campaigns-browse" class="tc active"><div id="campaignList" class="cards"></div></div>
+    <div id="campaigns-requests" class="tc"><div class="panel"><h3>My campaign requests</h3><div id="myRequests"></div></div></div>
+    <div id="campaigns-create" class="tc"><div class="panel"><h3>Create a campaign</h3><div id="campaignMessage" class="message"></div>
+     <form id="campaignEl">
+      <div class="field"><label>Title</label><input id="campaignTitle" required></div>
+      <div class="field"><label>Description</label><textarea id="campaignDesc" required></textarea></div>
+      <div class="field"><label>Reward (ETB)</label><input id="campaignReward" type="number" min="0" step="0.01" required></div>
+      <button class="btn">Create campaign</button>
+     </form></div></div>
+   </section>
+
+   <section id="page-browse" class="page hidden">
+    <div class="ph"><h1>Social Links</h1><p>Links connected to campaigns. Opening a link is recorded.</p></div>
+    <div class="tabs">
+     <button class="tab active" data-tab="browse-discover">Discover</button>
+     <button class="tab" data-tab="browse-create" data-roles="admin">Add link</button>
+    </div>
+    <div id="browse-discover" class="tc active"><div id="linkList" class="cards"></div></div>
+    <div id="browse-create" class="tc"><div class="panel"><h3>Add a link</h3><p class="notice">You can add a link now and connect it to a campaign later. Admins can change the campaign of any link in the Discover tab.</p><div id="linkMessage" class="message"></div>
+     <form id="linkEl">
+      <div class="field"><label>Campaign (optional)</label><select id="linkCampaign"><option value="">No campaign yet - add later</option></select></div>
+      <div class="field"><label>Title</label><input id="linkTitle" required></div>
+      <div class="field"><label>Platform</label><select id="linkPlatform" required><option>TikTok</option><option>YouTube</option><option>Facebook</option><option>Instagram</option><option>Other</option></select></div>
+      <div class="field"><label>URL</label><input id="linkUrl" type="url" placeholder="https://" required></div>
+      <button class="btn">Save link</button>
+     </form></div></div>
+   </section>
+
+   <section id="page-creator" class="page hidden">
+    <div class="ph"><h1>Creator Center</h1><p>Your campaign requests and recorded activity.</p></div>
+    <div class="panel"><h3>Campaign requests</h3><div id="creatorRequests"></div></div>
+    <div class="panel"><h3>My link activity</h3><div id="creatorActivity"></div></div>
+   </section>
+
+   <section id="page-apply" class="page hidden">
+    <div class="ph"><h1>Become a Creator</h1><p>An admin reviews every application.</p></div>
+    <div class="panel"><h3>Creator application</h3><div id="applyMessage" class="message"></div>
+     <form id="applyEl">
+      <div class="field"><label>Platform</label><select id="applyPlatform" required><option>TikTok</option><option>YouTube</option><option>Facebook</option><option>Instagram</option></select></div>
+      <div class="field"><label>Profile URL</label><input id="applyUrl" type="url" required></div>
+      <div class="field"><label>Audience size</label><input id="applyAudience" type="number" min="0"></div>
+      <div class="field"><label>Message</label><textarea id="applyText"></textarea></div>
+      <button class="btn">Submit application</button>
+     </form></div>
+   </section>
+
+   <section id="page-admin" class="page hidden">
+    <div class="ph"><h1>Admin Center</h1><p>Review requests and manage users and campaigns.</p></div>
+    <div class="tabs">
+     <button class="tab active" data-tab="admin-apps">Creator applications</button>
+     <button class="tab" data-tab="admin-deposits">Deposits</button>
+     <button class="tab" data-tab="admin-withdrawals">Withdrawals</button>
+     <button class="tab" data-tab="admin-users">Users</button>
+     <button class="tab" data-tab="admin-campaigns">Campaigns</button>
+     <button class="tab" data-tab="admin-analytics">Analytics</button>
+    </div>
+    <div id="admin-apps" class="tc active"><div class="panel"><div id="adminApps"></div></div></div>
+    <div id="admin-deposits" class="tc"><div class="panel"><div id="adminDeposits"></div></div></div>
+    <div id="admin-withdrawals" class="tc"><div class="panel"><div id="adminWithdrawals"></div></div></div>
+    <div id="admin-users" class="tc"><div class="panel"><div id="adminUsers"></div></div></div>
+    <div id="admin-campaigns" class="tc"><div class="panel"><div id="adminCampaigns"></div></div></div>
+    <div id="admin-analytics" class="tc"><div class="panel"><div id="adminAnalytics"></div></div></div>
+   </section>
+
+   <section id="page-notifications" class="page hidden">
+    <div class="ph"><h1>Notifications</h1><p>Recent account updates.</p></div>
+    <div class="panel"><div id="noteList"></div></div>
+   </section>
+  </main>
+ </div>
+</section>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const S = {token: sessionStorage.getItem("tsc_token") || "", user: null, profile: null, links: [], camps: [], page: "dashboard", recovery: ""};
+
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = v => Number(v || 0).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " ETB";
+const fdate = v => v ? new Date(v).toLocaleString() : "-";
+const role = () => S.profile?.role || "viewer";
+const st = s => `<span class="status ${esc(s || "pending")}">${esc(s || "pending")}</span>`;
+const empty = t => `<div class="empty">${esc(t)}</div>`;
+const who = x => esc(x.user_name || String(x.user_id || "-").slice(0, 8));
+
+function table(heads, rows, none) {
+  if (!rows.length) return empty(none);
+  return `<div class="table-wrap"><table><thead><tr>${heads.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function msg(id, text, type = "ok") { const e = $(id); e.textContent = text; e.className = "message show " + (type === "error" ? "error" : "ok"); }
+function clr(id) { $(id).className = "message"; }
+
+async function api(url, method = "GET", body) {
+  const headers = {"Content-Type": "application/json"};
+  if (S.token) headers.Authorization = "Bearer " + S.token;
+  let res, data;
+  try { res = await fetch("/api" + url, {method, headers, body: body ? JSON.stringify(body) : undefined}); data = await res.json(); }
+  catch { throw new Error("Cannot reach the server."); }
+  if (res.status === 401 && S.token) { endSession(); throw new Error(data.message || "Session expired."); }
+  if (!res.ok || data.success === false) throw new Error(data.message || "Request failed.");
+  return data;
+}
+
+/* ---------- login screen animation ---------- */
+(function () {
+  const slides = [...document.querySelectorAll("#slides .slide")], dots = $("dots");
+  const chips = [...document.querySelectorAll("#chips .chip")];
+  let i = 0, timer;
+  slides.forEach((_, n) => { const d = document.createElement("span"); d.onclick = () => { show(n); restart(); }; dots.appendChild(d); });
+  chips.forEach((c, n) => { c.onclick = () => { show(n); restart(); }; });
+  function show(n) {
+    i = n;
+    slides.forEach((s, k) => s.classList.toggle("on", k === n));
+    chips.forEach((c, k) => c.classList.toggle("on", k === n));
+    [...dots.children].forEach((d, k) => d.classList.toggle("on", k === n));
+  }
+  function restart() { clearInterval(timer); timer = setInterval(() => show((i + 1) % slides.length), 4500); }
+  show(0); restart();
+
+  const icons = ["fa-tiktok", "fa-youtube", "fa-facebook-f", "fa-instagram", "fa-telegram", "fa-whatsapp", "fa-x-twitter"];
+  const box = $("bubbles");
+  for (let n = 0; n < 16; n++) {
+    const b = document.createElement("i");
+    b.className = "bubble fa-brands " + icons[n % icons.length];
+    b.style.left = Math.random() * 96 + "%";
+    b.style.fontSize = 20 + Math.random() * 44 + "px";
+    b.style.animationDuration = 12 + Math.random() * 16 + "s";
+    b.style.animationDelay = -Math.random() * 20 + "s";
+    box.appendChild(b);
+  }
+})();
+
+/* ---------- auth ---------- */
+function showAuth(name) {
+  ["login", "register", "forgot", "reset"].forEach(n => $(n + "Form").classList.toggle("hidden", n !== name));
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-auth]"); if (b) showAuth(b.dataset.auth); });
+$("registerType").onchange = e => $("registerCreator").classList.toggle("hidden", e.target.value !== "creator");
+
+function setSession(r) { S.token = r.session.access_token; sessionStorage.setItem("tsc_token", S.token); S.user = r.user; S.profile = r.profile; }
+
+$("loginEl").onsubmit = async e => {
+  e.preventDefault(); clr("loginMessage");
+  try {
+    const r = await api("/auth/login", "POST", {email: $("loginEmail").value.trim(), password: $("loginPassword").value});
+    setSession(r); openApp();
+  } catch (err) { msg("loginMessage", err.message, "error"); }
+};
+
+$("registerEl").onsubmit = async e => {
+  e.preventDefault(); clr("registerMessage");
+  const type = $("registerType").value;
+  const body = {full_name: $("registerName").value.trim(), email: $("registerEmail").value.trim(), password: $("registerPassword").value, account_type: type};
+  if (type === "creator") { body.platform = $("registerPlatform").value; body.profile_url = $("registerUrl").value.trim(); body.audience_size = Number($("registerAudience").value || 0); }
+  try {
+    const r = await api("/auth/register", "POST", body);
+    if (r.session?.access_token) { setSession(r); openApp(); }
+    else { showAuth("login"); msg("loginMessage", (r.message || "Account created.") + " Confirm your email, then sign in.", "ok"); }
+  } catch (err) { msg("registerMessage", err.message, "error"); }
+};
+
+$("forgotEl").onsubmit = async e => {
+  e.preventDefault(); clr("forgotMessage");
+  try { const r = await api("/auth/forgot-password", "POST", {email: $("forgotEmail").value.trim()}); msg("forgotMessage", r.message); }
+  catch (err) { msg("forgotMessage", err.message, "error"); }
+};
+
+$("resetEl").onsubmit = async e => {
+  e.preventDefault(); clr("resetMessage");
+  try {
+    const r = await api("/auth/reset-password", "POST", {access_token: S.recovery, password: $("resetPassword").value});
+    history.replaceState(null, "", location.pathname); S.recovery = "";
+    showAuth("login"); msg("loginMessage", r.message);
+  } catch (err) { msg("resetMessage", err.message, "error"); }
+};
+
+function endSession() {
+  S.token = ""; S.user = null; S.profile = null; sessionStorage.removeItem("tsc_token");
+  $("app").classList.add("hidden"); $("authScreen").classList.remove("hidden"); showAuth("login");
+}
+$("logoutBtn").onclick = async () => { try { await api("/auth/logout", "POST"); } catch {} endSession(); };
+$("menuBtn").onclick = () => $("sidebar").classList.toggle("collapsed");
+
+/* ---------- app shell ---------- */
+function applyRole() {
+  const r = role();
+  document.querySelectorAll("[data-roles]").forEach(el => el.classList.toggle("hidden", !el.dataset.roles.split(",").includes(r)));
+  const name = S.profile?.full_name || S.user?.email || "User";
+  $("userName").textContent = name; $("userAvatar").textContent = name.charAt(0).toUpperCase();
+  $("dashRole").textContent = r.charAt(0).toUpperCase() + r.slice(1);
+  $("dashHello").textContent = "Welcome, " + name;
+}
+
+async function refreshRole() {
+  try { const before = role(); const r = await api("/auth/me"); S.user = r.user; S.profile = r.profile; if (role() !== before) applyRole(); } catch {}
+}
+
+function openApp() {
+  $("authScreen").classList.add("hidden"); $("app").classList.remove("hidden");
+  applyRole(); navigate("dashboard");
+}
+
+const LOAD = {
+  dashboard: loadDashboard, wallet: loadWallet, campaigns: loadCampaigns, browse: loadLinks,
+  creator: loadCreator, apply: loadApplyStatus, admin: () => loadAdminTab("admin-apps"), notifications: loadNotes
+};
+
+function navigate(page) {
+  if (page === "admin" && role() !== "admin") page = "dashboard";
+  S.page = page;
+  document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+  $("page-" + page).classList.remove("hidden");
+  document.querySelectorAll(".sl").forEach(b => b.classList.toggle("active", b.dataset.nav === page));
+  LOAD[page]?.();
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-nav]"); if (b) navigate(b.dataset.nav); });
+
+const TABLOAD = {
+  "wallet-history": loadWalletHistory, "campaigns-browse": loadCampaigns, "campaigns-requests": loadMyRequests,
+  "browse-create": loadLinks, "browse-discover": loadLinks
+};
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab]"); if (!t) return;
+  const page = t.closest(".page");
+  page.querySelectorAll(".tabs .tab").forEach(x => x.classList.remove("active"));
+  page.querySelectorAll(".tc").forEach(x => x.classList.remove("active"));
+  t.classList.add("active"); $(t.dataset.tab).classList.add("active");
+  if (t.dataset.tab.startsWith("admin-")) loadAdminTab(t.dataset.tab); else TABLOAD[t.dataset.tab]?.();
+});
+
+/* ---------- dashboard / notifications / analytics ---------- */
+async function loadDashboard() {
+  refreshRole();
+  try {
+    const r = await api("/dashboard");
+    $("dashBalance").textContent = money(r.wallet.balance);
+    $("dashCampaigns").textContent = r.campaigns.length;
+    $("dashNotes").innerHTML = r.notifications.length ? r.notifications.map(n => `<div class="item"><h4>${esc(n.title)}</h4><p>${esc(n.message)}</p></div>`).join("") : empty("No recent notifications.");
+  } catch (err) { console.error(err.message); }
+  if (role() === "viewer") {
+    try {
+      const a = (await api("/my/creator-application")).application;
+      $("dashApply").innerHTML = a?.status === "pending" ? `<div class="notice">Your creator application is waiting for admin review.</div>` : "";
+    } catch {}
+  } else $("dashApply").innerHTML = "";
+  try {
+    const a = await api("/analytics");
+    const used = new Set(a.actions.map(x => x.social_link_id)).size;
+    $("dashAnalytics").innerHTML = `<div class="as"><small>Recorded actions</small><strong>${a.actions.length}</strong></div><div class="as"><small>Links used</small><strong>${used}</strong></div><div class="as"><small>Clicks</small><strong>${a.actions.filter(x => x.action_type === "click").length}</strong></div>`;
+  } catch {}
+}
+
+async function loadNotes() {
+  try { const r = await api("/notifications"); $("noteList").innerHTML = r.notifications.length ? r.notifications.map(n => `<div class="item"><h4>${esc(n.title)}</h4><p>${esc(n.message)}</p><small>${esc(fdate(n.created_at))}</small></div>`).join("") : empty("No notifications yet."); }
+  catch (err) { $("noteList").innerHTML = empty(err.message); }
+}
+
+function activityHTML(a) {
+  const names = Object.fromEntries(a.links.map(l => [l.id, l.title + " (" + l.platform + ")"]));
+  return table(["Link", "Action", "Date"], a.actions.slice(0, 50).map(x => [esc(names[x.social_link_id] || "-"), esc(x.action_type), esc(fdate(x.created_at))]), "No recorded actions yet.");
+}
+
+/* ---------- wallet ---------- */
+async function loadWallet() {
+  try { const r = await api("/wallet"); $("walletBalance").textContent = money(r.wallet.balance); } catch {}
+  loadWalletHistory();
+}
+async function loadWalletHistory() {
+  try {
+    const [d, w] = await Promise.all([api("/my/deposits"), api("/my/withdrawals")]);
+    $("depositCount").textContent = d.deposits.length; $("withdrawCount").textContent = w.withdrawals.length;
+    $("depositHistory").innerHTML = table(["Amount", "Bank", "Reference", "Status", "Date"], d.deposits.map(x => [money(x.amount), esc(x.payment_method), esc(x.transaction_id), st(x.status), esc(fdate(x.created_at))]), "No deposits yet.");
+    $("withdrawHistory").innerHTML = table(["Amount", "Bank", "Account", "Status", "Date"], w.withdrawals.map(x => [money(x.amount), esc(x.payment_method), esc(x.account_number), st(x.status), esc(fdate(x.created_at))]), "No withdrawals yet.");
+  } catch (err) { $("depositHistory").innerHTML = empty(err.message); }
+}
+$("depositEl").onsubmit = async e => {
+  e.preventDefault(); clr("depositMessage");
+  try {
+    await api("/deposits", "POST", {amount: Number($("depositAmount").value), payment_method: $("depositBank").value, transaction_id: $("depositRef").value.trim()});
+    e.target.reset(); msg("depositMessage", "Deposit submitted. Wait for admin review."); loadWalletHistory();
+  } catch (err) { msg("depositMessage", err.message, "error"); }
+};
+$("withdrawEl").onsubmit = async e => {
+  e.preventDefault(); clr("withdrawMessage");
+  try {
+    await api("/withdrawals", "POST", {amount: Number($("withdrawAmount").value), payment_method: $("withdrawBank").value, account_holder: $("withdrawHolder").value.trim(), account_number: $("withdrawAccount").value.trim()});
+    e.target.reset(); msg("withdrawMessage", "Withdrawal submitted for admin review."); loadWallet();
+  } catch (err) { msg("withdrawMessage", err.message, "error"); }
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  navigator.clipboard?.writeText(b.dataset.copy).then(() => alert("Copied."), () => alert("Copy manually: " + b.dataset.copy));
+});
+
+/* ---------- campaigns ---------- */
+async function loadCampaigns() {
+  try {
+    const r = await api("/campaigns"); S.camps = r.campaigns;
+    let asked = new Set();
+    if (role() !== "viewer") { try { asked = new Set((await api("/my/campaign-requests")).requests.map(x => x.campaign_id)); } catch {} }
+    $("campaignList").innerHTML = S.camps.length ? S.camps.map(c => `<div class="item"><h4>${esc(c.title)}</h4><p>${esc(c.description)}</p><p><b>Reward:</b> ${money(c.reward)}</p><p>${st(c.status)}</p>
+      ${role() !== "viewer" && c.status === "active" ? (asked.has(c.id) ? `<span class="status approved">requested</span>` : `<button class="btn" data-act="request" data-id="${esc(c.id)}">Request campaign</button>`) : ""}</div>`).join("") : empty("No campaigns available.");
+    const open = S.camps.filter(c => c.status === "active");
+    $("linkCampaign").innerHTML = `<option value="">No campaign yet - add later</option>` + open.map(c => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("");
+  } catch (err) { $("campaignList").innerHTML = empty(err.message); }
+}
+async function loadMyRequests() {
+  try {
+    const r = await api("/my/campaign-requests");
+    const names = Object.fromEntries(S.camps.map(c => [c.id, c.title]));
+    $("myRequests").innerHTML = table(["Campaign", "Message", "Status"], r.requests.map(x => [esc(names[x.campaign_id] || "-"), esc(x.message || ""), st(x.status)]), "No requests yet.");
+  } catch (err) { $("myRequests").innerHTML = empty(err.message); }
+}
+$("campaignEl").onsubmit = async e => {
+  e.preventDefault(); clr("campaignMessage");
+  try {
+    await api("/admin/campaigns", "POST", {title: $("campaignTitle").value.trim(), description: $("campaignDesc").value.trim(), reward: Number($("campaignReward").value)});
+    e.target.reset(); msg("campaignMessage", "Campaign created."); loadCampaigns();
+  } catch (err) { msg("campaignMessage", err.message, "error"); }
+};
+
+/* ---------- social links ---------- */
+async function loadLinks() {
+  try {
+    await loadCampaigns();
+    const r = await api("/social-links"); S.links = r.links;
+    const names = Object.fromEntries(S.camps.map(c => [c.id, c.title]));
+    const isAdmin = role() === "admin";
+    $("linkList").innerHTML = S.links.length ? S.links.map(l => `<div class="item"><h4>${esc(l.title)}</h4><p>${esc(l.platform)} · ${esc(l.campaign_id ? (names[l.campaign_id] || "campaign") : "No campaign yet")}</p><button class="btn" data-act="open" data-id="${esc(l.id)}">Open link</button>
+      ${isAdmin ? `<select data-act="linkcamp" data-id="${esc(l.id)}"><option value="">No campaign</option>${S.camps.map(c => `<option value="${esc(c.id)}" ${c.id === l.campaign_id ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select>` : ""}</div>`).join("") : empty("No social links found.");
+  } catch (err) { $("linkList").innerHTML = empty(err.message); }
+}
+$("linkEl").onsubmit = async e => {
+  e.preventDefault(); clr("linkMessage");
+  try {
+    await api("/admin/social-links", "POST", {title: $("linkTitle").value.trim(), campaign_id: $("linkCampaign").value, platform: $("linkPlatform").value, url: $("linkUrl").value.trim()});
+    e.target.reset(); msg("linkMessage", "Link saved. You can add another one."); loadLinks();
+  } catch (err) { msg("linkMessage", err.message, "error"); }
+};
+
+/* ---------- creator center / apply ---------- */
+async function loadCreator() {
+  try { await loadCampaigns(); const r = await api("/my/campaign-requests"); const names = Object.fromEntries(S.camps.map(c => [c.id, c.title]));
+    $("creatorRequests").innerHTML = table(["Campaign", "Message", "Status"], r.requests.map(x => [esc(names[x.campaign_id] || "-"), esc(x.message || ""), st(x.status)]), "No campaign requests yet."); } catch (err) { $("creatorRequests").innerHTML = empty(err.message); }
+  try { $("creatorActivity").innerHTML = activityHTML(await api("/analytics")); } catch (err) { $("creatorActivity").innerHTML = empty(err.message); }
+}
+async function loadApplyStatus() {
+  try {
+    const a = (await api("/my/creator-application")).application;
+    const pending = a?.status === "pending";
+    $("applyEl").classList.toggle("hidden", pending);
+    if (pending) msg("applyMessage", "Your application is waiting for admin review.");
+    else if (a) msg("applyMessage", "Your last application was " + a.status + ". You can apply again.", a.status === "rejected" ? "error" : "ok");
+    else clr("applyMessage");
+  } catch {}
+}
+$("applyEl").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await api("/creator-applications", "POST", {platform: $("applyPlatform").value, profile_url: $("applyUrl").value.trim(), audience_size: Number($("applyAudience").value || 0), message: $("applyText").value.trim()});
+    e.target.reset(); loadApplyStatus();
+  } catch (err) { msg("applyMessage", err.message, "error"); }
+};
+
+/* ---------- admin ---------- */
+async function loadAdminTab(tab) {
+  try {
+    if (tab === "admin-apps") {
+      const r = await api("/admin/creator-applications");
+      $("adminApps").innerHTML = table(["User", "Platform", "Audience", "Message", "Status", ""], r.applications.map(a => [who(a), `${esc(a.platform)}<br><a href="${esc(a.profile_url)}" target="_blank" rel="noopener noreferrer">profile</a>`, esc(a.audience_size), esc(a.message || ""), st(a.status),
+        a.status === "pending" ? `<button class="btn" data-act="app" data-do="approve" data-id="${esc(a.id)}">Approve</button> <button class="btn danger" data-act="app" data-do="reject" data-id="${esc(a.id)}">Reject</button>` : ""]), "No applications.");
+    } else if (tab === "admin-deposits") {
+      const r = await api("/admin/deposits");
+      $("adminDeposits").innerHTML = table(["User", "Amount", "Bank", "Reference", "Status", ""], r.deposits.map(x => [who(x), money(x.amount), esc(x.payment_method), esc(x.transaction_id), st(x.status), payBtns("deposits", x)]), "No deposit requests.");
+    } else if (tab === "admin-withdrawals") {
+      const r = await api("/admin/withdrawals");
+      $("adminWithdrawals").innerHTML = table(["User", "Amount", "Bank", "Account", "Status", ""], r.withdrawals.map(x => [who(x), money(x.amount), esc(x.payment_method), esc(x.account_holder) + "<br>" + esc(x.account_number), st(x.status), payBtns("withdrawals", x)]), "No withdrawal requests.");
+    } else if (tab === "admin-users") {
+      const r = await api("/admin/users");
+      $("adminUsers").innerHTML = table(["Name", "Role"], r.users.map(u => [esc(u.full_name), u.id === S.user.id ? esc(u.role) + " (you)" :
+        `<select data-act="role" data-id="${esc(u.id)}">${["viewer", "creator", "admin"].map(x => `<option ${x === u.role ? "selected" : ""}>${x}</option>`).join("")}</select>`]), "No users.");
+    } else if (tab === "admin-campaigns") {
+      const r = await api("/campaigns");
+      $("adminCampaigns").innerHTML = table(["Campaign", "Reward", "Status", ""], r.campaigns.map(c => [esc(c.title), money(c.reward), st(c.status),
+        `<button class="btn light" data-act="camp" data-id="${esc(c.id)}" data-to="${c.status === "active" ? "closed" : "active"}">${c.status === "active" ? "Close" : "Reopen"}</button>`]), "No campaigns.");
+    } else if (tab === "admin-analytics") {
+      const [a, ys] = await Promise.all([api("/analytics"), api("/admin/link-stats").catch(() => ({configured: false, stats: {}}))]);
+      const num = v => v === null || v === undefined ? "-" : Number(v).toLocaleString();
+      const rows = a.links.map(l => {
+        const n = a.actions.filter(x => x.social_link_id === l.id);
+        const people = {};
+        n.forEach(x => { const k = x.user_id; (people[k] = people[k] || {name: x.user_name || String(k).slice(0, 8), count: 0, last: x.created_at}).count++; });
+        const list = Object.values(people).sort((p, q) => q.count - p.count);
+        const whoClicked = list.length ? `<details><summary>${list.length} people</summary>${list.map(p => `<div>${esc(p.name)}: ${p.count} (last ${esc(fdate(p.last))})</div>`).join("")}</details>` : "-";
+        const y = ys.stats[l.id];
+        const yt = l.platform.toLowerCase() === "youtube"
+          ? (y && !y.error ? [num(y.views), num(y.subscribers), num(y.likes), esc(y.channel || "-")] : [y?.error ? esc(y.error) : "n/a", "-", "-", "-"])
+          : ["n/a", "n/a", "n/a", "-"];
+        return [esc(l.title), esc(l.platform), n.length, list.length, whoClicked, ...yt];
+      });
+      const tip = ys.configured ? "YouTube numbers are public statistics from YouTube and refresh every 10 minutes." : "YouTube views and subscribers need YOUTUBE_API_KEY in the server .env file.";
+      $("adminAnalytics").innerHTML = `<p class="notice">"Recorded clicks" and "People" count what happened inside this app. ${esc(tip)} TikTok, Facebook and Instagram do not provide public numbers, so they show n/a.</p>` +
+        table(["Link", "Platform", "Recorded clicks", "People", "Who clicked", "YouTube views", "Subscribers", "Likes", "Channel"], rows, "No links.");
+    }
+  } catch (err) { document.querySelector("#" + tab + " .panel > div").innerHTML = empty(err.message); }
+}
+const payBtns = (kind, x) => x.status === "pending" ? `<button class="btn" data-act="pay" data-kind="${kind}" data-do="approved" data-id="${esc(x.id)}">Approve</button> <button class="btn danger" data-act="pay" data-kind="${kind}" data-do="rejected" data-id="${esc(x.id)}">Reject</button>` : "";
+
+/* ---------- action buttons (no inline JS) ---------- */
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act;
+  try {
+    if (act === "request") {
+      const m = prompt("Short message for the admin (optional):"); if (m === null) return;
+      await api("/campaign-requests", "POST", {campaign_id: id, message: m}); loadCampaigns();
+    } else if (act === "open") {
+      const l = S.links.find(x => x.id === id); if (!l) return;
+      window.open(l.url, "_blank", "noopener,noreferrer");          // open first so the browser does not block it
+      api("/social-links/" + encodeURIComponent(id) + "/actions", "POST", {action_type: "click"}).catch(() => {});
+    } else if (act === "app") {
+      if (!confirm("Are you sure you want to " + b.dataset.do + " this application?")) return;
+      await api("/admin/creator-applications/" + encodeURIComponent(id) + "/" + b.dataset.do, "POST"); loadAdminTab("admin-apps");
+    } else if (act === "pay") {
+      if (!confirm("Mark this request as " + b.dataset.do + "?")) return;
+      await api("/admin/" + b.dataset.kind + "/" + encodeURIComponent(id), "PATCH", {status: b.dataset.do});
+      loadAdminTab("admin-" + b.dataset.kind);
+    } else if (act === "camp") {
+      await api("/admin/campaigns/" + encodeURIComponent(id), "PATCH", {status: b.dataset.to}); loadAdminTab("admin-campaigns");
+    }
+  } catch (err) { alert(err.message); }
+});
+document.addEventListener("change", async e => {
+  const s = e.target.closest("select[data-act=role]");
+  if (s) {
+    if (!confirm("Change this user's role to " + s.value + "?")) return loadAdminTab("admin-users");
+    try { await api("/admin/users/" + encodeURIComponent(s.dataset.id) + "/role", "PATCH", {role: s.value}); }
+    catch (err) { alert(err.message); loadAdminTab("admin-users"); }
+    return;
+  }
+  const lc = e.target.closest("select[data-act=linkcamp]");
+  if (lc) {
+    try { await api("/admin/social-links/" + encodeURIComponent(lc.dataset.id), "PATCH", {campaign_id: lc.value}); }
+    catch (err) { alert(err.message); }
+    loadLinks();
+  }
+});
+
+/* ---------- start ---------- */
+(async () => {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("type") === "recovery" && h.get("access_token")) { S.recovery = h.get("access_token"); showAuth("reset"); return; }
+  if (!S.token) return;
+  try { const r = await api("/auth/me"); S.user = r.user; S.profile = r.profile; openApp(); } catch { endSession(); }
+})();
+</script>
+</body>
+</html>
